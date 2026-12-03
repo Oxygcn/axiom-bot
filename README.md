@@ -13,7 +13,7 @@
 ![No build step](https://img.shields.io/badge/CRM-no%20build%20step-8a2be2?style=flat-square)
 ![License](https://img.shields.io/badge/license-MIT-black?style=flat-square)
 
-[Панель](#панель-crm) · [Архитектура](#архитектура) · [Быстрый старт](#быстрый-старт) · [Стратегии](#стратегии) · [Replay и sweep](#replay-и-sweep)
+[Панель](#панель-crm) · [Архитектура](#архитектура) · [Быстрый старт](#быстрый-старт) · [Стратегии](#стратегии) · [Replay и sweep](#replay-и-sweep) · [**Презентация**](https://oxygcn.github.io/axiom-bot/)
 
 <img src="docs/screenshots/overview.png" alt="Axiom CRM — обзор" width="100%">
 

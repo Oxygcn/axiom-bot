@@ -1,0 +1,1545 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>axiom bot — презентация проекта</title>
+<meta name="description" content="Бот для мемкоинов Solana с локальной CRM: Playwright + WebSocket, три стратегии, риск, реплеи и панель без сборки.">
+<meta property="og:title" content="axiom bot — бот для мемкоинов Solana с локальной CRM">
+<meta property="og:description" content="Парсинг интерфейса через WebSocket, три стратегии, риск и выходы, реплеи и панель без сборки.">
+<meta property="og:image" content="https://oxygcn.github.io/axiom-bot/og.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ededed'/%3E%3Cpath d='M9 22 16 9l7 13h-3l-4-8-4 8Z' fill='%23050505'/%3E%3C/svg%3E">
+<style>
+/* ============================================================================
+   axiom bot — презентация проекта
+   Один файл, без зависимостей. Палитра и типографика повторяют панель:
+   Playfair Display — заголовки, Oswald — интерфейс, Hou — бренд.
+   ========================================================================== */
+
+@font-face {
+  font-family: "Playfair Display";
+  src: url("fonts/playfair-display-var.ttf") format("truetype");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Playfair Display";
+  src: url("fonts/playfair-display-italic-var.ttf") format("truetype");
+  font-weight: 400 900;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Oswald";
+  src: url("fonts/oswald-var.ttf") format("truetype");
+  font-weight: 200 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Hou";
+  src: url("fonts/hou.ttf") format("truetype");
+  font-weight: 400;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  --bg: #050505;
+  --surface: #0a0a0a;
+  --surface-2: #111111;
+  --border: #1d1d1d;
+  --border-strong: #2c2c2c;
+  --text: #ededed;
+  --text-2: #a1a1aa;
+  --text-3: #6b6b73;
+  --pos: #4ade80;
+  --neg: #f87171;
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-ui: "Oswald", "Segoe UI", system-ui, sans-serif;
+  --font-brand: "Hou", "Playfair Display", serif;
+  --font-body: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --dur: 0.5s;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+a { color: inherit; }
+
+::selection { background: rgb(237 237 237 / 0.22); }
+
+/* ---- Фон: свечение, сетка, зерно, призрачный бренд ----------------------- */
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+
+.backdrop::before {
+  content: "";
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(42% 34% at 18% -6%, rgb(237 237 237 / 0.07), transparent 70%),
+    radial-gradient(32% 28% at 92% 4%, rgb(237 237 237 / 0.035), transparent 72%),
+    radial-gradient(70% 46% at 50% 108%, rgb(74 222 128 / 0.05), transparent 70%);
+  animation: breathe 26s var(--ease) infinite alternate;
+}
+
+.backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgb(255 255 255 / 0.022) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(255 255 255 / 0.022) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(70% 60% at 50% 40%, #000 10%, transparent 85%);
+}
+
+.brand-ghost {
+  position: absolute;
+  top: -6vh;
+  right: -3vw;
+  font-family: var(--font-brand);
+  font-size: clamp(180px, 26vw, 460px);
+  line-height: 0.78;
+  color: rgb(237 237 237 / 0.016);
+  -webkit-text-stroke: 1px rgb(237 237 237 / 0.045);
+  transform: rotate(-4deg);
+  user-select: none;
+}
+
+.grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.035;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
+}
+
+@keyframes breathe {
+  from { transform: scale(1); opacity: 0.9; }
+  to { transform: scale(1.07) translate3d(-1%, 1%, 0); opacity: 1; }
+}
+
+/* ---- Сцена и слайды ------------------------------------------------------ */
+
+.deck {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.progress {
+  height: 2px;
+  background: rgb(255 255 255 / 0.06);
+  grid-row: 1;
+}
+.progress__bar {
+  height: 100%;
+  width: 12.5%;
+  background: linear-gradient(90deg, rgb(237 237 237 / 0.35), var(--text));
+  transition: width var(--dur) var(--ease);
+}
+
+.stage {
+  position: relative;
+  grid-row: 2;
+  min-height: 0;
+}
+
+.slide {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: clamp(20px, 4vw, 56px) clamp(18px, 4vw, 64px);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(18px) scale(0.995);
+  transition:
+    opacity 0.45s var(--ease),
+    transform 0.45s var(--ease),
+    visibility 0.45s;
+}
+.slide.is-active {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+.slide__inner {
+  width: 100%;
+  max-width: 1180px;
+  max-height: 100%;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+  padding-right: 2px;
+}
+
+/* Появление блоков внутри активного слайда */
+.slide.is-active .reveal {
+  animation: rise 0.6s var(--ease) both;
+}
+.slide.is-active .reveal:nth-child(2) { animation-delay: 0.06s; }
+.slide.is-active .reveal:nth-child(3) { animation-delay: 0.12s; }
+.slide.is-active .reveal:nth-child(4) { animation-delay: 0.18s; }
+.slide.is-active .reveal:nth-child(5) { animation-delay: 0.24s; }
+.slide.is-active .reveal:nth-child(6) { animation-delay: 0.3s; }
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ---- Типографика --------------------------------------------------------- */
+
+.kicker {
+  margin: 0 0 14px;
+  font-family: var(--font-ui);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+h1, h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+h1 {
+  font-size: clamp(44px, 6.2vw, 84px);
+  line-height: 0.95;
+}
+
+h2 {
+  font-size: clamp(30px, 3.6vw, 52px);
+  line-height: 1.04;
+}
+
+h1 em, h2 em {
+  font-style: italic;
+  color: var(--text-2);
+}
+
+.lead {
+  margin: 18px 0 0;
+  max-width: 54ch;
+  font-size: clamp(14px, 1.35vw, 17px);
+  line-height: 1.6;
+  color: var(--text-2);
+}
+
+.muted { color: var(--text-3); }
+
+.overline {
+  display: block;
+  margin-bottom: 8px;
+  font-family: var(--font-ui);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+/* ---- Обложка ------------------------------------------------------------- */
+
+.cover {
+  display: grid;
+  grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+  gap: clamp(24px, 4vw, 56px);
+  align-items: center;
+}
+
+.cover__stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: rgb(255 255 255 / 0.02);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  color: var(--text-2);
+}
+.tag--live { color: var(--pos); border-color: rgb(74 222 128 / 0.28); }
+.tag--live .dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--pos);
+  box-shadow: 0 0 0 0 rgb(74 222 128 / 0.4);
+  animation: pulse 2.4s var(--ease) infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(74 222 128 / 0.35); }
+  55% { box-shadow: 0 0 0 5px transparent; }
+}
+
+.cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 28px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  height: 42px;
+  padding: 0 18px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+  transition: border-color 0.2s var(--ease), transform 0.2s var(--ease), background-color 0.2s var(--ease);
+}
+.btn:hover { border-color: #3f3f46; transform: translateY(-1px); }
+.btn--primary { background: var(--text); color: #050505; border-color: var(--text); }
+.btn--primary:hover { background: #fff; }
+.btn svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.6; }
+
+/* ---- Демо-иллюстрация ---------------------------------------------------- */
+
+.art {
+  position: relative;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  min-height: clamp(300px, 40vh, 440px);
+}
+
+.art__halo {
+  position: absolute;
+  inset: 6% -6%;
+  background: radial-gradient(60% 55% at 50% 45%, rgb(74 222 128 / 0.1), transparent 70%);
+  filter: blur(24px);
+  animation: halo 9s var(--ease) infinite alternate;
+}
+
+@keyframes halo {
+  from { opacity: 0.6; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1.04); }
+}
+
+.art__word {
+  position: absolute;
+  inset: auto -6% -14% auto;
+  font-family: var(--font-brand);
+  font-size: clamp(120px, 15vw, 220px);
+  line-height: 0.8;
+  color: rgb(237 237 237 / 0.02);
+  -webkit-text-stroke: 1px rgb(237 237 237 / 0.05);
+  transform: rotate(-3deg);
+  user-select: none;
+}
+
+.art__screen {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  border: 1px solid #262626;
+  border-radius: 14px;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.045), transparent 42%),
+    var(--surface);
+  box-shadow:
+    0 40px 80px -40px rgb(0 0 0 / 0.9),
+    0 0 0 1px rgb(255 255 255 / 0.02) inset,
+    0 1px 0 rgb(255 255 255 / 0.06) inset;
+  overflow: hidden;
+  transform: perspective(1200px) rotateY(-4deg) rotateX(2deg);
+  animation: tilt 12s var(--ease) infinite alternate;
+}
+
+@keyframes tilt {
+  from { transform: perspective(1200px) rotateY(-4deg) rotateX(2deg); }
+  to { transform: perspective(1200px) rotateY(-2deg) rotateX(0.5deg); }
+}
+
+.art__bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--border);
+  font-family: var(--font-ui);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.art__bar i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #2a2a2a;
+}
+.art__bar span { margin-left: 8px; }
+.art__live {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-style: normal;
+  color: var(--pos);
+}
+.art__live::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--pos);
+}
+
+.art__body { padding: 18px 18px 16px; }
+
+.art__kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.art__kpis span {
+  display: block;
+  font-family: var(--font-ui);
+  font-size: 8.5px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.art__kpis strong {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--font-display);
+  font-size: clamp(17px, 2vw, 23px);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.art__kpis small {
+  font-family: var(--font-ui);
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  color: var(--text-3);
+}
+.art__kpis .neg { color: var(--neg); }
+
+.art__chart {
+  display: block;
+  width: 100%;
+  height: clamp(74px, 9vw, 104px);
+  margin-bottom: 14px;
+  overflow: visible;
+}
+.art__chart .line {
+  fill: none;
+  stroke: var(--pos);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 6px rgb(74 222 128 / 0.45));
+  stroke-dasharray: 1400;
+  stroke-dashoffset: 1400;
+}
+.slide.is-active .art__chart .line {
+  animation: draw 1.8s var(--ease) 0.25s forwards;
+}
+@keyframes draw { to { stroke-dashoffset: 0; } }
+
+.art__axis {
+  position: relative;
+  height: 1px;
+  margin: -2px 0 12px;
+  background: linear-gradient(90deg, transparent, var(--border-strong), transparent);
+}
+
+.art__rows { display: grid; gap: 6px; }
+
+.art__row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 9px;
+  border: 1px solid rgb(255 255 255 / 0.045);
+  border-radius: 7px;
+  background: rgb(255 255 255 / 0.014);
+  font-size: 11.5px;
+}
+.art__row b {
+  font-family: var(--font-body);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.art__row em {
+  font-family: var(--font-ui);
+  font-style: normal;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: var(--text-3);
+}
+.art__row i {
+  font-family: var(--font-ui);
+  font-style: normal;
+  font-size: 11.5px;
+  color: var(--neg);
+}
+.art__row i.pos { color: var(--pos); }
+
+/* ---- Сетки и карточки ---------------------------------------------------- */
+
+.grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 30px;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 28px;
+}
+
+.card {
+  padding: 18px 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.03), transparent 60%),
+    var(--surface);
+}
+.card h3 {
+  margin: 0 0 8px;
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.card p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-2);
+}
+.card__num {
+  display: block;
+  margin-bottom: 10px;
+  font-family: var(--font-ui);
+  font-size: 10px;
+  letter-spacing: 0.2em;
+  color: var(--text-3);
+}
+
+/* ---- Схема --------------------------------------------------------------- */
+
+.flow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 8px;
+  margin-top: 30px;
+}
+.flow__node {
+  position: relative;
+  flex: 1 1 120px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.flow__node b {
+  display: block;
+  font-family: var(--font-ui);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.flow__node span {
+  display: block;
+  margin-top: 4px;
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--text-3);
+}
+.flow__node--edge { border-color: #333; background: #0d0d0d; }
+.flow__node--accent b { color: var(--pos); }
+.flow__arrow {
+  align-self: center;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  color: var(--text-3);
+}
+.flow__note {
+  margin-top: 18px;
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-left: 2px solid rgb(237 237 237 / 0.4);
+  border-radius: 8px;
+  background: rgb(255 255 255 / 0.015);
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text-2);
+}
+
+/* ---- Скриншоты ----------------------------------------------------------- */
+
+.shot {
+  display: block;
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  box-shadow: 0 30px 60px -42px #000;
+}
+.shot-wrap { margin: 0; }
+.shot-wrap figcaption {
+  margin-top: 8px;
+  font-family: var(--font-ui);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.panel-shot { margin-top: 26px; }
+
+/* Панель: заголовок и список сверху, скриншот во всю ширину с обрезкой по высоте */
+.panel__head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.02fr);
+  gap: clamp(18px, 3vw, 44px);
+  align-items: end;
+}
+.panel__head .feature-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 22px;
+  margin: 0 0 6px;
+}
+.panel-shot { margin-top: clamp(16px, 2.4vh, 26px); }
+.shot-crop { position: relative; display: block; }
+.shot-crop .shot {
+  display: block;
+  width: 100%;
+  height: clamp(250px, 46vh, 440px);
+  object-fit: cover;
+  object-position: 50% 0;
+}
+.shot-crop::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 22%;
+  border-radius: 0 0 10px 10px;
+  background: linear-gradient(180deg, rgb(5 5 5 / 0) 0%, var(--bg) 90%);
+  pointer-events: none;
+}
+
+.feature-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px 22px;
+  margin: 22px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.feature-list li {
+  position: relative;
+  padding-left: 16px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+.feature-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 7px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--text-3);
+}
+
+/* ---- Стратегии ----------------------------------------------------------- */
+
+.strategy {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.strategy__name {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.strategy__idea { font-size: 13px; line-height: 1.55; color: var(--text-2); }
+.strategy__meta {
+  margin-top: auto;
+  font-family: var(--font-ui);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  color: var(--text-3);
+}
+
+.classList { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 22px; }
+.class {
+  padding: 5px 9px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--surface);
+  font-family: var(--font-ui);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  color: var(--text-2);
+}
+.class--good { color: var(--pos); border-color: rgb(74 222 128 / 0.25); }
+.class--bad { color: var(--neg); border-color: rgb(248 113 113 / 0.25); }
+
+/* ---- Инженерия ----------------------------------------------------------- */
+
+.eng {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 30px;
+}
+.eng--tight { margin-top: 0; gap: 10px; }
+.eng--tight .eng__item { padding: 12px 14px; }
+.eng--tight .eng__item p { font-size: 11.5px; }
+.eng__item {
+  padding: 16px 18px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.012);
+}
+.eng__item b {
+  display: block;
+  margin-bottom: 6px;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+.eng__item p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--text-2);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 26px;
+}
+.stat {
+  padding: 14px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.stat strong {
+  display: block;
+  font-family: var(--font-display);
+  font-size: clamp(24px, 2.6vw, 34px);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+.stat span {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--font-ui);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+/* ---- Контакты ------------------------------------------------------------ */
+
+.contacts-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(24px, 4vw, 56px);
+  align-items: center;
+}
+
+.contact-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 26px;
+}
+
+.contact {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  text-decoration: none;
+  transition: border-color 0.2s var(--ease), transform 0.2s var(--ease), background-color 0.2s var(--ease);
+}
+a.contact:hover { border-color: var(--border-strong); background: #0d0d0d; transform: translateY(-1px); }
+.contact__icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+.contact__icon svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.6; }
+.contact__text { min-width: 0; }
+.contact__label {
+  display: block;
+  font-family: var(--font-ui);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.contact__value {
+  display: block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+button.contact { width: 100%; font: inherit; color: inherit; cursor: pointer; text-align: left; }
+button.contact .contact__value { font-family: var(--font-ui); letter-spacing: 0.04em; }
+.contact__copy {
+  margin-left: auto;
+  font-family: var(--font-ui);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  opacity: 0.55;
+  transition: opacity 0.2s var(--ease);
+}
+.contact:hover .contact__copy { opacity: 1; }
+
+.repo-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-top: 26px;
+  padding: 16px 18px;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.05), transparent 70%),
+    var(--surface);
+  text-decoration: none;
+}
+.repo-link:hover { border-color: #3f3f46; }
+.repo-link__label {
+  display: block;
+  font-family: var(--font-ui);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.repo-link__url {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--font-ui);
+  font-size: 15px;
+  letter-spacing: 0.02em;
+}
+.repo-link svg { width: 18px; height: 18px; stroke: var(--text-2); fill: none; stroke-width: 1.6; }
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 18px;
+  margin-top: 30px;
+  font-family: var(--font-ui);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+/* ---- Навигация ----------------------------------------------------------- */
+
+.nav {
+  grid-row: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px clamp(18px, 4vw, 64px) 14px;
+}
+
+.nav__dots { display: flex; align-items: center; gap: 7px; }
+
+.dot-btn {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.dot-btn::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #3a3a3a;
+  transition: background-color 0.25s var(--ease), transform 0.25s var(--ease);
+}
+.dot-btn:hover::before { background: #6b6b73; }
+.dot-btn[aria-current="true"]::before { background: var(--text); transform: scale(1.35); }
+
+.nav__control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.nav__count {
+  font-family: var(--font-ui);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+.nav__btn {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--text-2);
+  cursor: pointer;
+  transition: color 0.2s var(--ease), border-color 0.2s var(--ease), background-color 0.2s var(--ease);
+}
+.nav__btn:hover { color: var(--text); border-color: var(--border-strong); background: var(--surface-2); }
+.nav__btn svg { width: 15px; height: 15px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+
+.hint {
+  font-family: var(--font-ui);
+  font-size: 9.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+/* ---- Копирование --------------------------------------------------------- */
+
+.toast {
+  position: fixed;
+  left: 50%;
+  bottom: 78px;
+  z-index: 20;
+  transform: translate(-50%, 10px);
+  padding: 9px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: #0d0d0d;
+  font-family: var(--font-ui);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s var(--ease), transform 0.2s var(--ease);
+}
+.toast.is-visible { opacity: 1; transform: translate(-50%, 0); }
+
+/* ---- Адаптив ------------------------------------------------------------- */
+
+@media (max-width: 900px) {
+  .cover, .contacts-wrap { grid-template-columns: minmax(0, 1fr); }
+  .panel__head { grid-template-columns: minmax(0, 1fr); align-items: start; }
+  .art { order: -1; min-height: 260px; }
+  .art__screen { transform: none; animation: none; }
+  .grid-3, .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .feature-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .eng { grid-template-columns: minmax(0, 1fr); }
+  .art__chip { display: none; }
+}
+
+@media (max-width: 620px) {
+  html, body { overflow: hidden; }
+  .slide { padding: 14px 16px 6px; }
+  h2 { font-size: clamp(26px, 7vw, 34px); }
+  .kicker { margin-bottom: 10px; font-size: 9.5px; }
+  .lead { margin-top: 12px; font-size: 13px; line-height: 1.5; }
+  .grid-3, .grid-2, .stats, .contact-grid, .feature-list { grid-template-columns: minmax(0, 1fr); }
+  .grid-3 { gap: 10px; margin-top: 18px; }
+  .grid-2 { gap: 10px; margin-top: 16px; }
+  .card { padding: 12px 14px 14px; }
+  .card h3 { font-size: 16px; }
+  .card p { font-size: 12px; }
+  .strategy { gap: 6px; }
+  .strategy__idea { font-size: 12px; }
+  .eng { gap: 10px; margin-top: 20px; }
+  .eng__item { padding: 12px 14px; }
+  .eng__item p { font-size: 11.5px; }
+  .flow { gap: 6px; }
+  .flow__node { flex: 1 1 42%; }
+  .flow__arrow { display: none; }
+  .art__screen { max-width: 100%; }
+  .art__word { display: none; }
+  .hint { display: none; }
+  .nav { padding: 8px 16px 12px; }
+  .nav__dots { gap: 2px; }
+  .btn { height: 38px; padding: 0 14px; }
+  /* Подсказка, что длинный слайд можно пролистать */
+  .stage::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    z-index: 3;
+    height: 34px;
+    background: linear-gradient(180deg, rgb(5 5 5 / 0), var(--bg));
+    pointer-events: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+  .slide.is-active .art__chart .line { stroke-dashoffset: 0; }
+}
+</style>
+</head>
+<body>
+
+<div class="backdrop" aria-hidden="true">
+  <span class="brand-ghost">axiom</span>
+  <span class="grain"></span>
+</div>
+
+<main class="deck">
+  <div class="progress" aria-hidden="true"><div class="progress__bar" id="progressBar"></div></div>
+
+  <div class="stage" id="stage">
+
+    <!-- 1. Обложка -->
+    <section class="slide is-active" id="s1" aria-label="Обложка">
+      <div class="slide__inner cover">
+        <div>
+          <p class="kicker reveal">портфолио · 2026</p>
+          <h1 class="reveal">axiom<br><em>bot</em></h1>
+          <p class="lead reveal">Бот для мемкоинов Solana с локальной CRM. Парсит интерфейс через WebSocket, прогоняет три стратегии, считает риск и выходы — и показывает всё в панели без сборки.</p>
+          <div class="cover__stack reveal">
+            <span class="tag tag--live"><span class="dot"></span>paper trading</span>
+            <span class="tag">TypeScript</span>
+            <span class="tag">Playwright</span>
+            <span class="tag">node:http</span>
+            <span class="tag">no build step</span>
+          </div>
+          <div class="cta-row reveal">
+            <a class="btn btn--primary" href="https://github.com/Oxygcn/axiom-bot" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-.9-2.6c3-.3 6.2-1.5 6.2-6.8A5.3 5.3 0 0 0 19.9 4a4.9 4.9 0 0 0-.1-3.7s-1.1-.3-3.7 1.4a12.8 12.8 0 0 0-6.8 0C6.7-.2 5.6.1 5.6.1A4.9 4.9 0 0 0 5.5 3.8 5.3 5.3 0 0 0 4 7.6c0 5.3 3.2 6.5 6.2 6.8a3.4 3.4 0 0 0-.9 2.6V22"/></svg>
+              Репозиторий
+            </a>
+            <button class="btn" data-goto="4">Смотреть панель
+              <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <figure class="art reveal" aria-hidden="true">
+          <div class="art__halo"></div>
+          <span class="art__word">axiom</span>          <div class="art__screen">
+            <div class="art__bar"><i></i><i></i><i></i><span>axiom crm</span><em class="art__live">live</em></div>
+            <div class="art__body">
+              <div class="art__kpis">
+                <div><span>equity</span><strong>0.2310 <small>SOL</small></strong></div>
+                <div><span>pnl за день</span><strong class="neg">−7.62<small>%</small></strong></div>
+                <div><span>сделок</span><strong>4 <small>closed</small></strong></div>
+              </div>
+              <svg class="art__chart" viewBox="0 0 520 110" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="area" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#4ade80" stop-opacity="0.22"/>
+                    <stop offset="100%" stop-color="#4ade80" stop-opacity="0"/>
+                  </linearGradient>
+                </defs>
+                <path d="M0 78 L36 70 L72 82 L108 64 L144 74 L180 58 L216 66 L252 44 L288 52 L324 38 L360 48 L396 30 L432 40 L468 22 L520 30 L520 110 L0 110 Z" fill="url(#area)"/>
+                <path class="line" d="M0 78 L36 70 L72 82 L108 64 L144 74 L180 58 L216 66 L252 44 L288 52 L324 38 L360 48 L396 30 L432 40 L468 22 L520 30"/>
+              </svg>
+              <div class="art__axis"></div>
+              <div class="art__rows">
+                <div class="art__row"><b>NICKI</b><em>narrative</em><i>−0.0190</i></div>
+                <div class="art__row"><b>GTA</b><em>narrative</em><i>−0.0251</i></div>
+                <div class="art__row"><b>FOMOHOLD</b><em>narrative</em><i class="pos">+0.0280</i></div>
+              </div>
+            </div>
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 2. Что это -->
+    <section class="slide" id="s2" aria-label="Что это">
+      <div class="slide__inner">
+        <p class="kicker reveal">01 · продукт</p>
+        <h2 class="reveal">Бот, который читает рынок<br>и не мешает тебе <em>думать</em></h2>
+        <p class="lead reveal">Вместо приватного API — уже залогиненная вкладка Chrome. Вместо чёрного ящика — файлы, которые можно открыть, проверить и проиграть заново.</p>
+        <div class="grid-3">
+          <div class="card reveal">
+            <span class="card__num">01</span>
+            <h3>Парсит, а не скрейпит</h3>
+            <p>Слушает WebSocket-поток Axiom и нормализует его в понятный <code>Token</code> по карте полей. DOM — только для кликов.</p>
+          </div>
+          <div class="card reveal">
+            <span class="card__num">02</span>
+            <h3>Три стратегии</h3>
+            <p>Momentum, ранний вход в токен дева и лидер нарратива. Побеждает сигнал с максимальным score, лимиты — у каждой свои.</p>
+          </div>
+          <div class="card reveal">
+            <span class="card__num">03</span>
+            <h3>Считает риск</h3>
+            <p>Размер позиции, дневной стоп, просадка, пауза за минусы. Выходы: SL, лесенка тейков, трейлинг, time stop, слабость.</p>
+          </div>
+        </div>
+        <div class="grid-3" style="margin-top:14px">
+          <div class="card reveal">
+            <span class="card__num">04</span>
+            <h3>Проверяет на записях</h3>
+            <p>Replay и sweep по реальным WS-записям: PF, просадка, «что было после продажи». Пороги крутятся по данным, не на глаз.</p>
+          </div>
+          <div class="card reveal">
+            <span class="card__num">05</span>
+            <h3>Показывает панель</h3>
+            <p>Статус, сделки, девы, нарративы, конфиг и ручные команды — локальная CRM на <code>node:http</code> без сборки.</p>
+          </div>
+          <div class="card reveal">
+            <span class="card__num">06</span>
+            <h3>Не роняет торговлю</h3>
+            <p>Бот и панель общаются файлами: упавшая панель не трогает процесс, а панель честно покажет офлайн-снимок.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Как устроено -->
+    <section class="slide" id="s3" aria-label="Как устроено">
+      <div class="slide__inner">
+        <p class="kicker reveal">02 · архитектура</p>
+        <h2 class="reveal">Один поток данных —<br>от WebSocket до <em>сделки</em></h2>
+        <div class="flow reveal">
+          <div class="flow__node flow__node--edge"><b>Chrome</b><span>Axiom, живая вкладка</span></div>
+          <span class="flow__arrow">→</span>
+          <div class="flow__node"><b>WS</b><span>перехват потока</span></div>
+          <span class="flow__arrow">→</span>
+          <div class="flow__node"><b>normalizer</b><span>fieldMap → Token</span></div>
+          <span class="flow__arrow">→</span>
+          <div class="flow__node"><b>filters</b><span>антискам</span></div>
+          <span class="flow__arrow">→</span>
+          <div class="flow__node"><b>strategies</b><span>momentum · dev · narrative</span></div>
+          <span class="flow__arrow">→</span>
+          <div class="flow__node"><b>risk</b><span>размер и лимиты</span></div>
+          <span class="flow__arrow">→</span>
+          <div class="flow__node"><b>positions</b><span>SL · TP · trailing</span></div>
+          <span class="flow__arrow">→</span>
+          <div class="flow__node flow__node--accent"><b>paper / live</b><span>виртуально или кликами</span></div>
+        </div>
+        <div class="flow reveal" style="margin-top:14px">
+          <div class="flow__node flow__node--edge"><b>data/*.jsonl</b><span>сделки, сигналы, статус</span></div>
+          <span class="flow__arrow">⇄</span>
+          <div class="flow__node"><b>CRM server</b><span>node:http + read-модели</span></div>
+          <span class="flow__arrow">⇄</span>
+          <div class="flow__node"><b>control.json</b><span>halt · resume · close · reload</span></div>
+        </div>
+        <p class="flow__note reveal"><b>File-first IPC.</b> Бот пишет <code>data/status.json</code> каждые 2 секунды и забирает команды из <code>data/control.json</code>. Никакого общего процесса, сокетов и блокировок: панель можно закрыть в любой момент.</p>
+      </div>
+    </section>
+
+    <!-- 4. Панель -->
+    <section class="slide" id="s4" aria-label="Панель">
+      <div class="slide__inner">
+        <div class="panel__head">
+          <div>
+            <p class="kicker reveal">03 · интерфейс</p>
+            <h2 class="reveal">CRM, которая<br>живёт <em>рядом</em></h2>
+          </div>
+          <ul class="feature-list reveal">
+            <li>Ручное закрытие позиций</li>
+            <li>Журнал сделок: фильтры и CSV</li>
+            <li>Сигналы с причинами отсева</li>
+            <li>База девов: классы и заметки</li>
+            <li>Нарративы и лидеры тем</li>
+            <li>Пороги и журнал команд</li>
+          </ul>
+        </div>
+        <figure class="shot-wrap panel-shot reveal">
+          <span class="shot-crop"><img class="shot" src="screenshots/overview.png" alt="Обзор панели: equity, PnL, открытые позиции, последние сделки"></span>
+          <figcaption>Обзор · equity, PnL за день и всего, комиссии, сделки</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 5. Интел -->
+    <section class="slide" id="s5" aria-label="Девы и нарративы">
+      <div class="slide__inner">
+        <div class="panel__head">
+          <div>
+            <p class="kicker reveal">04 · интел</p>
+            <h2 class="reveal">Репутация девов<br>и <em>темы</em> рынка</h2>
+          </div>
+          <div class="eng eng--tight reveal">
+            <div class="eng__item">
+              <b>Классы девов</b>
+              <p>good — есть успехи; bad — 4+ запуска без успеха; serial — конвейер; white и black — ручные списки. Токены bad, serial и black не покупает ни одна стратегия.</p>
+            </div>
+            <div class="eng__item">
+              <b>Нарративы</b>
+              <p>Слова из имени и тикера группируются во времени. Сигнал — когда тема набрала запуски и ракеты, а токен вошёл в топ по mcap. Копии почти всегда умирают.</p>
+            </div>
+          </div>
+        </div>
+        <figure class="shot-wrap panel-shot reveal">
+          <span class="shot-crop"><img class="shot" src="screenshots/devs.png" alt="База девов: адреса, классы, запуски, успехи, rug, лучший пик"></span>
+          <figcaption>База девов · 3706 кошельков, классы и история запусков</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- 6. Стратегии -->
+    <section class="slide" id="s6" aria-label="Стратегии">
+      <div class="slide__inner">
+        <p class="kicker reveal">05 · стратегии</p>
+        <h2 class="reveal">Три входа, один <em>риск-контур</em></h2>
+        <div class="grid-3" style="margin-top:30px">
+          <div class="card strategy reveal">
+            <span class="strategy__name">momentum</span>
+            <h3>Давление покупок</h3>
+            <p class="strategy__idea">Классика: холдеры, объём к ликвидности, поток покупок. Скоринг 0..100 и порог входа.</p>
+            <span class="strategy__meta">config.strategy</span>
+          </div>
+          <div class="card strategy reveal">
+            <span class="strategy__name">dev</span>
+            <h3>Ранний вход</h3>
+            <p class="strategy__idea">Новый токен дева с историей успехов, пока ему меньше 10 минут. Цель — медианный пик его прошлых запусков.</p>
+            <span class="strategy__meta">config.strategies.dev · devs</span>
+          </div>
+          <div class="card strategy reveal">
+            <span class="strategy__name">narrative</span>
+            <h3>Лидер темы</h3>
+            <p class="strategy__idea">Когда вокруг слова массово запускают копии — покупаем лидера по mcap, а не лотерейный билет.</p>
+            <span class="strategy__meta">config.strategies.narrative · narratives</span>
+          </div>
+        </div>
+        <div class="grid-2 reveal" style="margin-top:16px">
+          <div class="card">
+            <h3>Выходы</h3>
+            <p>Стоп и трейлинг с подтверждением, жёсткий стоп мгновенно, лесенка тейков, тейк на откате, time stop, выход по слабости и по сливу дева.</p>
+            <div class="classList">
+              <span class="class">SL</span><span class="class">TP ladder</span><span class="class">trailing</span><span class="class">tp pullback</span><span class="class">time stop</span><span class="class">weakness</span>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Размер и защита</h3>
+            <p>Лестница размера от баланса, потолок и резерв на комиссии, дневной стоп, пауза после серии минусов, повторный вход половиной после стопа.</p>
+            <div class="classList">
+              <span class="class class--good">sizing</span><span class="class class--bad">drawdown</span><span class="class">loss streak</span><span class="class">reentry</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Инженерия -->
+    <section class="slide" id="s7" aria-label="Инженерные решения">
+      <div class="slide__inner">
+        <p class="kicker reveal">06 · инженерия</p>
+        <h2 class="reveal">Решения, которые<br>держат <em>систему</em></h2>
+        <div class="eng">
+          <div class="eng__item reveal">
+            <b>File-first IPC</b>
+            <p>Процессы не делят память: статус и команды — атомарные JSON-файлы. Панель и бот падают независимо, а история остаётся читаемой.</p>
+          </div>
+          <div class="eng__item reveal">
+            <b>Replay как гражданин первого класса</b>
+            <p>Каждая запись WS проигрывается как бумажная торговля: отчёт, сравнение фильтров, <code>--set</code> на прогон и sweep комбинаций.</p>
+          </div>
+          <div class="eng__item reveal">
+            <b>Панель без сборки</b>
+            <p>Ноль npm-зависимостей: <code>node:http</code>, ванильный JS и локальные шрифты. Открывается мгновенно, чинится в одном файле.</p>
+          </div>
+          <div class="eng__item reveal">
+            <b>Конфиг — единственный источник порогов</b>
+            <p>Всё, что можно крутить, живёт в <code>config.json</code> и профилях. <code>reload</code> подхватывает изменения без рестарта бота.</p>
+          </div>
+        </div>
+        <div class="stats reveal">
+          <div class="stat"><strong>3</strong><span>стратегии</span></div>
+          <div class="stat"><strong>3706</strong><span>девов в базе</span></div>
+          <div class="stat"><strong>0</strong><span>зависимостей в CRM</span></div>
+          <div class="stat"><strong>2 с</strong><span>шаг статуса</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 8. Контакты -->
+    <section class="slide" id="s8" aria-label="Контакты">
+      <div class="slide__inner contacts-wrap">
+        <div>
+          <p class="kicker reveal">07 · контакты</p>
+          <h2 class="reveal">Обсудим<br><em>проект</em></h2>
+          <p class="lead reveal">Открыт к работе, разборам и совместным экспериментам: боты, интерфейсы, реверс и всё, что между.</p>
+          <div class="footer reveal">
+            <span>© 2026 Oxygcn</span>
+            <span>MIT</span>
+            <span>TypeScript · Playwright</span>
+          </div>
+        </div>
+
+        <div>
+          <a class="repo-link reveal" href="https://github.com/Oxygcn/axiom-bot" target="_blank" rel="noopener">
+            <span>
+              <span class="repo-link__label">исходники и релизы</span>
+              <span class="repo-link__url">github.com/Oxygcn/axiom-bot</span>
+            </span>
+            <svg viewBox="0 0 24 24"><path d="M7 17 17 7M8 7h9v9"/></svg>
+          </a>
+
+          <div class="contact-grid">
+            <a class="contact reveal" href="https://t.me/jyled" target="_blank" rel="noopener">
+              <span class="contact__icon"><svg viewBox="0 0 24 24"><path d="m22 3-9 18-2.5-7L3 11l19-8Z"/><path d="M22 3 10.5 14"/></svg></span>
+              <span class="contact__text">
+                <span class="contact__label">telegram</span>
+                <span class="contact__value">@jyled</span>
+              </span>
+            </a>
+            <a class="contact reveal" href="https://github.com/Oxygcn" target="_blank" rel="noopener">
+              <span class="contact__icon"><svg viewBox="0 0 24 24"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.9a3.4 3.4 0 0 0-.9-2.6c3-.3 6.2-1.5 6.2-6.8A5.3 5.3 0 0 0 19.9 4a4.9 4.9 0 0 0-.1-3.7s-1.1-.3-3.7 1.4a12.8 12.8 0 0 0-6.8 0C6.7-.2 5.6.1 5.6.1A4.9 4.9 0 0 0 5.5 3.8 5.3 5.3 0 0 0 4 7.6c0 5.3 3.2 6.5 6.2 6.8a3.4 3.4 0 0 0-.9 2.6V22"/></svg></span>
+              <span class="contact__text">
+                <span class="contact__label">github</span>
+                <span class="contact__value">Oxygcn</span>
+              </span>
+            </a>
+            <a class="contact reveal" href="https://instagram.com/devartknyzev" target="_blank" rel="noopener">
+              <span class="contact__icon"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg></span>
+              <span class="contact__text">
+                <span class="contact__label">instagram</span>
+                <span class="contact__value">@devartknyzev</span>
+              </span>
+            </a>
+            <button class="contact reveal" type="button" data-copy="hosttarget" title="Скопировать ник Discord">
+              <span class="contact__icon"><svg viewBox="0 0 24 24"><path d="M8.5 8.5C6 9.5 4.5 12 4.5 15.5c2 2 4 3 5.5 3l1-1.5M15.5 8.5c2.5 1 4 3.5 4 7-2 2-4 3-5.5 3l-1-1.5"/><path d="M8.5 8.5C9.5 7.5 11 7 12 7s2.5.5 3.5 1.5"/><path d="M8.5 8.5 8 6l2-.5M15.5 8.5 16 6l-2-.5"/><circle cx="9.5" cy="13" r="1"/><circle cx="14.5" cy="13" r="1"/></svg></span>
+              <span class="contact__text">
+                <span class="contact__label">discord</span>
+                <span class="contact__value">hosttarget</span>
+              </span>
+              <span class="contact__copy" data-copy-label>copy</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <nav class="nav" aria-label="Навигация по слайдам">
+    <div class="nav__dots" id="dots"></div>
+    <span class="hint">← → · пробел</span>
+    <div class="nav__control">
+      <span class="nav__count" id="count">01 / 08</span>
+      <button class="nav__btn" id="prevBtn" aria-label="Назад"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button class="nav__btn" id="nextBtn" aria-label="Вперёд"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button>
+    </div>
+  </nav>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const slides = [...document.querySelectorAll('.slide')];
+  const dotsHost = document.getElementById('dots');
+  const count = document.getElementById('count');
+  const bar = document.getElementById('progressBar');
+  const toast = document.getElementById('toast');
+  let index = 0;
+  let toastTimer = null;
+
+  // Точки навигации
+  slides.forEach((_, i) => {
+    const b = document.createElement('button');
+    b.className = 'dot-btn';
+    b.type = 'button';
+    b.setAttribute('aria-label', `Слайд ${i + 1}`);
+    b.addEventListener('click', () => go(i));
+    dotsHost.append(b);
+  });
+  const dots = [...dotsHost.children];
+
+  const pad = (n) => String(n + 1).padStart(2, '0');
+
+  function go(next) {
+    const target = Math.max(0, Math.min(slides.length - 1, next));
+    if (target === index && slides[index].classList.contains('is-active')) {
+      slides[index].querySelector('.slide__inner')?.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    slides[index].classList.remove('is-active');
+    slides[index].setAttribute('aria-hidden', 'true');
+    const inner = slides[target].querySelector('.slide__inner');
+    if (inner) inner.scrollTop = 0;
+    slides[target].classList.add('is-active');
+    slides[target].removeAttribute('aria-hidden');
+    index = target;
+    dots.forEach((d, i) => d.setAttribute('aria-current', String(i === index)));
+    count.textContent = `${pad(index)} / ${pad(slides.length - 1)}`;
+    bar.style.width = `${((index + 1) / slides.length) * 100}%`;
+    history.replaceState(null, '', `#${index + 1}`);
+  }
+
+  function next() { go(index + 1); }
+  function prev() { go(index - 1); }
+
+  document.getElementById('nextBtn').addEventListener('click', next);
+  document.getElementById('prevBtn').addEventListener('click', prev);
+
+  document.querySelectorAll('[data-goto]').forEach(btn => {
+    btn.addEventListener('click', () => go(Number(btn.dataset.goto) - 1));
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.target.closest('input, textarea')) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); next(); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prev(); }
+    if (e.key === 'Home') { e.preventDefault(); go(0); }
+    if (e.key === 'End') { e.preventDefault(); go(slides.length - 1); }
+  });
+
+  // Свайп по горизонтали
+  let touchX = null;
+  let touchY = null;
+  window.addEventListener('touchstart', (e) => {
+    touchX = e.changedTouches[0].clientX;
+    touchY = e.changedTouches[0].clientY;
+  }, { passive: true });
+  window.addEventListener('touchend', (e) => {
+    if (touchX === null) return;
+    const dx = e.changedTouches[0].clientX - touchX;
+    const dy = e.changedTouches[0].clientY - touchY;
+    if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * 1.4) {
+      if (dx < 0) next(); else prev();
+    }
+    touchX = null;
+    touchY = null;
+  }, { passive: true });
+
+  // Копирование ника Discord
+  function showToast(text) {
+    toast.textContent = text;
+    toast.classList.add('is-visible');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('is-visible'), 1800);
+  }
+
+  async function copy(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      return true;
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.append(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      return ok;
+    }
+  }
+
+  document.querySelectorAll('[data-copy]').forEach(el => {
+    el.addEventListener('click', async () => {
+      const ok = await copy(el.dataset.copy);
+      const label = el.querySelector('[data-copy-label]');
+      if (label) label.textContent = ok ? 'copied' : 'copy';
+      showToast(ok ? `Скопировано: ${el.dataset.copy}` : 'Не удалось скопировать');
+    });
+  });
+
+  // Хэш как состояние слайда: ссылка #4 открывает нужный экран, кнопка «назад» работает
+  window.addEventListener('hashchange', () => {
+    const n = Number((location.hash || '').replace('#', ''));
+    if (Number.isFinite(n) && n >= 1 && n <= slides.length && n - 1 !== index) go(n - 1);
+  });
+
+  // Стартовый слайд из хэша
+  const fromHash = Number((location.hash || '').replace('#', ''));
+  const start = Number.isFinite(fromHash) && fromHash >= 1 && fromHash <= slides.length ? fromHash - 1 : 0;
+  go(start);
+  slides.forEach((s, i) => { if (i !== start) s.setAttribute('aria-hidden', 'true'); });
+})();
+</script>
+</body>
+</html>
