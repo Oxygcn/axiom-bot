@@ -42,20 +42,17 @@
 
 `npm run crm` → http://127.0.0.1:4317
 
-| Обзор | Девы |
+| Девы | Сделки |
 |---|---|
-| ![Обзор](docs/screenshots/overview.png) | ![Девы](docs/screenshots/devs.png) |
+| ![Девы](docs/screenshots/devs.png) | ![Сделки](docs/screenshots/trades.png) |
 
-| Карточка дева | Сделки |
+| Карточка дева | Нарративы |
 |---|---|
-| ![Карточка дева](docs/screenshots/dev-drawer.png) | ![Сделки](docs/screenshots/trades.png) |
-
-| Нарративы | Настройки |
-|---|---|
-| ![Нарративы](docs/screenshots/narratives.png) | ![Настройки](docs/screenshots/settings.png) |
+| ![Карточка дева](docs/screenshots/dev-drawer.png) | ![Нарративы](docs/screenshots/narratives.png) |
 
 <p align="center">
-  <img src="docs/screenshots/mobile.png" alt="Мобильная версия" width="320">
+  <img src="docs/screenshots/settings.png" alt="Настройки" width="72%">
+  <img src="docs/screenshots/mobile.png" alt="Мобильная версия" width="20%">
 </p>
 
 **Разделы:** обзор (equity, PnL за день/всего, комиссии, PnL по дням), позиции (ручное закрытие с подтверждением),
