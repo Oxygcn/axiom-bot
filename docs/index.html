@@ -192,12 +192,42 @@ a { color: inherit; }
   max-height: 100%;
   overflow-x: hidden;
   overflow-y: auto;
-  /* Место под скроллбар зарезервировано всегда: слайд не дёргается по ширине,
-     когда контент чуть выше экрана, а на соседнем слайде — нет. */
-  scrollbar-gutter: stable;
-  scrollbar-width: thin;
-  scrollbar-color: var(--border-strong) transparent;
+  /* Нативная полоса прокрутки скрыта: её ширина не меняется между слайдами,
+     поэтому макет не дёргается. Вместо неё — оверлейный маркер ниже. */
+  scrollbar-width: none;
+  -ms-overflow-style: none;
   padding-right: 2px;
+}
+.slide__inner::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}
+
+/* Индикатор прокрутки: проявляется на время скролла и плавно гаснет.
+   Лежит поверх слайда, не участвует в раскладке и не ловит события мыши. */
+.scrollbar {
+  position: absolute;
+  top: var(--track-top, 0px);
+  right: clamp(6px, 1.1vw, 16px);
+  height: var(--track-h, 0px);
+  width: 4px;
+  border-radius: 999px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s var(--ease);
+  will-change: opacity;
+}
+.scrollbar.is-visible {
+  opacity: 1;
+}
+.scrollbar__thumb {
+  position: absolute;
+  top: var(--thumb-top, 0px);
+  left: 0;
+  width: 100%;
+  height: var(--thumb-h, 0px);
+  border-radius: inherit;
+  background: var(--border-strong);
 }
 
 /* Появление блоков внутри активного слайда */
@@ -1408,6 +1438,10 @@ button.contact .contact__value { font-family: var(--font-ui); letter-spacing: 0.
       </div>
     </section>
 
+    <div class="scrollbar" id="scrollbar" aria-hidden="true">
+      <div class="scrollbar__thumb"></div>
+    </div>
+
   </div>
 
   <nav class="nav" aria-label="Навигация по слайдам">
@@ -1448,6 +1482,56 @@ button.contact .contact__value { font-family: var(--font-ui); letter-spacing: 0.
 
   const pad = (n) => String(n + 1).padStart(2, '0');
 
+  // ---- Индикатор прокрутки ------------------------------------------------
+  const stage = document.getElementById('stage');
+  const scrollbar = document.getElementById('scrollbar');
+  let scrollHideTimer = null;
+  let scrollRaf = 0;
+
+  function activeInner() {
+    return slides[index] ? slides[index].querySelector('.slide__inner') : null;
+  }
+
+  // Трек повторяет вертикальные границы видимой области слайда,
+  // ползунок — долю прокрутки, как у нативной полосы.
+  function paintScrollbar() {
+    scrollRaf = 0;
+    const inner = activeInner();
+    if (!inner) return;
+    const stageRect = stage.getBoundingClientRect();
+    const box = inner.getBoundingClientRect();
+    const max = inner.scrollHeight - inner.clientHeight;
+    if (max <= 2 || box.height <= 0) {
+      scrollbar.classList.remove('is-visible');
+      return;
+    }
+    const trackH = Math.round(box.height) - 8;
+    const thumbH = Math.max(28, Math.round((trackH * inner.clientHeight) / inner.scrollHeight));
+    const thumbTop = Math.round((trackH - thumbH) * (inner.scrollTop / max));
+    scrollbar.style.setProperty('--track-top', `${Math.round(box.top - stageRect.top) + 4}px`);
+    scrollbar.style.setProperty('--track-h', `${trackH}px`);
+    scrollbar.style.setProperty('--thumb-h', `${thumbH}px`);
+    scrollbar.style.setProperty('--thumb-top', `${thumbTop}px`);
+  }
+
+  function requestPaint() {
+    if (scrollRaf) return;
+    scrollRaf = requestAnimationFrame(paintScrollbar);
+  }
+
+  function showScrollbar() {
+    const inner = activeInner();
+    if (!inner || inner.scrollHeight - inner.clientHeight <= 2) return;
+    scrollbar.classList.add('is-visible');
+    clearTimeout(scrollHideTimer);
+    scrollHideTimer = setTimeout(() => scrollbar.classList.remove('is-visible'), 900);
+  }
+
+  function hideScrollbar() {
+    clearTimeout(scrollHideTimer);
+    scrollbar.classList.remove('is-visible');
+  }
+
   function go(next) {
     const target = Math.max(0, Math.min(slides.length - 1, next));
     if (target === index && slides[index].classList.contains('is-active')) {
@@ -1461,6 +1545,8 @@ button.contact .contact__value { font-family: var(--font-ui); letter-spacing: 0.
     slides[target].classList.add('is-active');
     slides[target].removeAttribute('aria-hidden');
     index = target;
+    hideScrollbar();
+    requestPaint();
     dots.forEach((d, i) => d.setAttribute('aria-current', String(i === index)));
     count.textContent = `${pad(index)} / ${pad(slides.length - 1)}`;
     bar.style.width = `${((index + 1) / slides.length) * 100}%`;
@@ -1549,6 +1635,27 @@ button.contact .contact__value { font-family: var(--font-ui); letter-spacing: 0.
   const start = Number.isFinite(fromHash) && fromHash >= 1 && fromHash <= slides.length ? fromHash - 1 : 0;
   go(start);
   slides.forEach((s, i) => { if (i !== start) s.setAttribute('aria-hidden', 'true'); });
+
+  // Маркер прокрутки: показывается только у активного слайда и только на скролл
+  slides.forEach((slide) => {
+    const inner = slide.querySelector('.slide__inner');
+    if (!inner) return;
+    inner.addEventListener('scroll', () => {
+      if (slide !== slides[index]) return;
+      requestPaint();
+      showScrollbar();
+    }, { passive: true });
+  });
+
+  window.addEventListener('resize', requestPaint, { passive: true });
+  if ('ResizeObserver' in window) {
+    const ro = new ResizeObserver(requestPaint);
+    slides.forEach((slide) => {
+      const inner = slide.querySelector('.slide__inner');
+      if (inner) ro.observe(inner);
+    });
+  }
+  requestPaint();
 })();
 </script>
 </body>
