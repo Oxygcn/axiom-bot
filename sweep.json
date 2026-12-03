@@ -1,0 +1,17 @@
+{
+  "_comment": "Сетка для npm run sweep. Ключ — путь в config.json, значение — варианты. Число комбинаций = произведение длин списков.",
+  "exits.slConfirmSec": [
+    0,
+    20,
+    45
+  ],
+  "exits.trailConfirmSec": [
+    0,
+    15,
+    30
+  ],
+  "reentry.enabled": [
+    true,
+    false
+  ]
+}

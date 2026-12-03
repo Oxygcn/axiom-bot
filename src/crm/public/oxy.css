@@ -1,0 +1,1516 @@
+/* ============================================================================
+   OXY DESIGN SYSTEM — tokens, base layer, component layer
+   ----------------------------------------------------------------------------
+   Drop-in:  <link rel="stylesheet" href="oxy.css">
+   Every color, radius, size and duration decision lives in :root.
+   Never hardcode a hex outside this file. Never add a component style that
+   contradicts the token contract.
+
+   Stack-agnostic. Works with plain HTML, React, Vue, Svelte, Rails, PHP.
+   Tailwind projects: see templates/tailwind-v4.css instead of the component
+   layer below, or keep both and use @layer.
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+
+  /* ---- Surface ladder -----------------------------------------------------
+     Four steps only. Each step must be earned by real elevation in the DOM.
+     Never stack surface-3 inside surface-3. */
+  --oxy-bg: #050505;           /* page canvas / void */
+  --oxy-surface: #0a0a0a;      /* panels, cards, sidebar */
+  --oxy-surface-2: #111111;    /* raised: buttons, inputs, popovers, menus */
+  --oxy-surface-3: #171717;    /* pressed, inset wells, active rows, tooltips */
+
+  /* ---- Lines -------------------------------------------------------------
+     Borders carry the structure. Shadows do not. */
+  --oxy-border-subtle: #171717; /* table rows, section dividers inside a panel */
+  --oxy-border: #202020;        /* default: card edge, input, popover */
+  --oxy-border-strong: #2a2a2a; /* hover, focus, selected */
+
+  /* ---- Text --------------------------------------------------------------
+     Three tones. Do not invent a fourth. */
+  --oxy-text: #ffffff;     /* headings, primary values, active nav */
+  --oxy-text-2: #a1a1aa;   /* body copy, secondary columns, descriptions */
+  --oxy-text-3: #666666;   /* labels, meta, timestamps, placeholder — never body */
+
+  /* ---- Interaction fills (white alpha over any surface) ------------------ */
+  --oxy-fill-1: rgb(255 255 255 / 0.02);
+  --oxy-fill-2: rgb(255 255 255 / 0.04);
+  --oxy-fill-3: rgb(255 255 255 / 0.06);
+  --oxy-fill-4: rgb(255 255 255 / 0.1);
+
+  /* ---- Semantic ----------------------------------------------------------
+     Information only. Never decoration, never a large fill, never a gradient. */
+  --oxy-success: #3fb950;
+  --oxy-warning: #d29922;
+  --oxy-danger: #f85149;
+  --oxy-info: #58a6ff;
+
+  /* ---- Identity accent ---------------------------------------------------
+     Monochrome by default: emphasis is white, not a hue.
+     A product that genuinely needs an identity color sets --oxy-accent once
+     and keeps chroma <= 0.16 (OKLCH). Max three element classes use it. */
+  --oxy-accent: var(--oxy-text);
+  --oxy-accent-contrast: var(--oxy-bg);
+  --oxy-accent-soft: color-mix(in oklab, var(--oxy-accent) 14%, transparent);
+  --oxy-accent-line: color-mix(in oklab, var(--oxy-accent) 34%, transparent);
+
+  /* ---- Focus -------------------------------------------------------------
+     One ring everywhere. Never a colored outline except --oxy-accent. */
+  --oxy-ring: rgb(255 255 255 / 0.55);
+  --oxy-ring-soft: rgb(255 255 255 / 0.07);
+
+  /* ---- Glass -------------------------------------------------------------
+     Reserved for surfaces that float over content: menus, palettes, toasts.
+     Never for static cards. */
+  --oxy-glass: rgb(10 10 10 / 0.72);
+  --oxy-blur: 20px;
+
+  /* ---- Shadows -----------------------------------------------------------
+     Only for floating layers. A card with a shadow is a card doing the wrong
+     job: it should have a border or move to a raised surface. */
+  --oxy-shadow-popover: 0 12px 32px -8px rgb(0 0 0 / 0.8), 0 0 0 1px var(--oxy-border);
+  --oxy-shadow-modal: 0 24px 64px -16px rgb(0 0 0 / 0.9), 0 0 0 1px var(--oxy-border);
+
+  /* ---- Gradients ---------------------------------------------------------
+     Three permitted recipes. Nothing else ships. */
+  --oxy-grad-sheen: linear-gradient(180deg, rgb(255 255 255 / 0.04), transparent 42%);
+  --oxy-grad-fade: linear-gradient(to bottom, transparent, var(--oxy-surface));
+  --oxy-grad-bloom: radial-gradient(60% 50% at 50% 0%, rgb(255 255 255 / 0.06), transparent 70%);
+
+  /* ---- Radii -------------------------------------------------------------
+     Small and deliberate. >12px on a rectangle is off-system. */
+  --oxy-radius-xs: 4px;   /* badges, kbd, inline chips, menu items */
+  --oxy-radius-sm: 6px;   /* buttons, inputs, nav items */
+  --oxy-radius-md: 8px;   /* cards, dropdown panels */
+  --oxy-radius-lg: 12px;  /* modals, large panels, command palette */
+  --oxy-radius-full: 999px; /* pills, avatars, dots only */
+
+  /* ---- Space (4px base, n = n*4) ----------------------------------------- */
+  --oxy-s-0-5: 2px;
+  --oxy-s-1: 4px;
+  --oxy-s-1-5: 6px;
+  --oxy-s-2: 8px;
+  --oxy-s-3: 12px;
+  --oxy-s-4: 16px;
+  --oxy-s-5: 20px;
+  --oxy-s-6: 24px;
+  --oxy-s-8: 32px;
+  --oxy-s-10: 40px;
+  --oxy-s-12: 48px;
+  --oxy-s-16: 64px;
+
+  /* ---- Type ramp --------------------------------------------------------- */
+  --oxy-fs-11: 11px;
+  --oxy-fs-12: 12px;
+  --oxy-fs-13: 13px;
+  --oxy-fs-14: 14px;
+  --oxy-fs-16: 16px;
+  --oxy-fs-20: 20px;
+  --oxy-fs-24: 24px;
+  --oxy-fs-32: 32px;
+  --oxy-fs-44: 44px;
+
+  --oxy-fs-micro: var(--oxy-fs-11);    /* overline, uppercase labels */
+  --oxy-fs-caption: var(--oxy-fs-12);  /* helper, meta, table header */
+  --oxy-fs-ui: var(--oxy-fs-13);       /* default control + nav text */
+  --oxy-fs-body: var(--oxy-fs-14);     /* prose, settings rows */
+  --oxy-fs-subtitle: var(--oxy-fs-16);
+  --oxy-fs-title: var(--oxy-fs-20);    /* page title */
+  --oxy-fs-h2: var(--oxy-fs-24);
+  --oxy-fs-h1: var(--oxy-fs-32);
+  --oxy-fs-display: var(--oxy-fs-44);  /* marketing hero only */
+
+  /* ---- Fonts -------------------------------------------------------------
+     Inter / Geist / SF Pro / Manrope. Load one. Never mix two sans families. */
+  --oxy-font-sans: "Inter", "Geist", -apple-system, BlinkMacSystemFont,
+    "SF Pro Text", "Segoe UI", system-ui, sans-serif;
+  --oxy-font-mono: "Geist Mono", "SF Mono", ui-monospace, "JetBrains Mono",
+    Menlo, Consolas, monospace;
+
+  /* ---- Motion -----------------------------------------------------------
+     Fast, eased-out, functional. Nothing decorative loops. */
+  --oxy-ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --oxy-ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+  --oxy-dur-1: 120ms; /* hover, color, border */
+  --oxy-dur-2: 180ms; /* dropdown, tooltip, tab indicator */
+  --oxy-dur-3: 240ms; /* modal, sheet, sidebar */
+  --oxy-dur-4: 320ms; /* page-level entrance, use sparingly */
+
+  /* ---- Layers ------------------------------------------------------------ */
+  --oxy-z-sticky: 10;
+  --oxy-z-dropdown: 40;
+  --oxy-z-overlay: 60;
+  --oxy-z-modal: 70;
+  --oxy-z-toast: 80;
+  --oxy-z-tooltip: 90;
+
+  /* ---- Layout ------------------------------------------------------------ */
+  --oxy-sidebar-w: 248px;
+  --oxy-sidebar-w-collapsed: 60px;
+  --oxy-topbar-h: 52px;
+  --oxy-content-max: 1360px;
+  --oxy-prose-max: 720px;
+}
+
+/* ============================================================================
+   BASE
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: var(--oxy-bg);
+  color: var(--oxy-text-2);
+  font-family: var(--oxy-font-sans);
+  font-size: var(--oxy-fs-14);
+  line-height: 1.5;
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "cv02" 1, "cv03" 1, "cv04" 1, "cv11" 1;
+  text-rendering: optimizeLegibility;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  margin: 0;
+  color: var(--oxy-text);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+h1 { font-size: var(--oxy-fs-h1); letter-spacing: -0.03em; }
+h2 { font-size: var(--oxy-fs-h2); }
+h3 { font-size: var(--oxy-fs-title); letter-spacing: -0.01em; }
+h4 { font-size: var(--oxy-fs-subtitle); }
+h5 { font-size: var(--oxy-fs-ui); }
+h6 { font-size: var(--oxy-fs-caption); }
+
+p { margin: 0; text-wrap: pretty; }
+
+a {
+  color: var(--oxy-text);
+  text-decoration: none;
+  transition: color var(--oxy-dur-1) var(--oxy-ease-out);
+}
+
+a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--oxy-border-strong);
+  text-decoration-thickness: 1px;
+}
+
+code,
+kbd,
+pre,
+samp {
+  font-family: var(--oxy-font-mono);
+  font-size: 0.95em;
+}
+
+img,
+svg,
+video,
+canvas {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+hr {
+  height: 1px;
+  margin: 0;
+  border: 0;
+  background-color: var(--oxy-border-subtle);
+}
+
+::selection {
+  background: rgb(255 255 255 / 0.16);
+  color: var(--oxy-text);
+}
+
+:focus-visible {
+  outline: 2px solid var(--oxy-ring);
+  outline-offset: 2px;
+}
+
+:focus:not(:focus-visible) {
+  outline: none;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Scrollbars: thin, neutral, no track. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #262626 transparent;
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background-color: #262626;
+  border: 3px solid var(--oxy-bg);
+  border-radius: var(--oxy-radius-full);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background-color: #333333;
+}
+
+/* ============================================================================
+   UTILITIES — the short list. If it is not here, write component CSS.
+   ========================================================================== */
+
+.oxy-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.oxy-muted { color: var(--oxy-text-3); }
+.oxy-secondary { color: var(--oxy-text-2); }
+.oxy-mono { font-family: var(--oxy-font-mono); }
+.oxy-nums { font-variant-numeric: tabular-nums; }
+.oxy-truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.oxy-hairline {
+  height: 1px;
+  background-color: var(--oxy-border-subtle);
+}
+
+.oxy-overline {
+  font-size: var(--oxy-fs-11);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--oxy-text-3);
+}
+
+/* ============================================================================
+   BUTTONS
+   ========================================================================== */
+
+.oxy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--oxy-s-2);
+  height: 32px;
+  padding: 0 12px;
+  border: 1px solid transparent;
+  border-radius: var(--oxy-radius-sm);
+  background: transparent;
+  color: var(--oxy-text-2);
+  font-family: var(--oxy-font-sans);
+  font-size: var(--oxy-fs-ui);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--oxy-dur-1) var(--oxy-ease-out),
+    border-color var(--oxy-dur-1) var(--oxy-ease-out),
+    color var(--oxy-dur-1) var(--oxy-ease-out),
+    opacity var(--oxy-dur-1) var(--oxy-ease-out),
+    transform var(--oxy-dur-1) var(--oxy-ease-out);
+}
+
+.oxy-btn svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  stroke-width: 1.6;
+}
+
+.oxy-btn:active:not(:disabled) {
+  transform: translateY(0.5px);
+}
+
+.oxy-btn:disabled,
+.oxy-btn[aria-disabled="true"] {
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.oxy-btn--sm {
+  height: 28px;
+  padding: 0 10px;
+  font-size: var(--oxy-fs-caption);
+}
+
+.oxy-btn--sm svg { width: 13px; height: 13px; }
+
+.oxy-btn--lg {
+  height: 36px;
+  padding: 0 16px;
+  font-size: var(--oxy-fs-14);
+}
+
+.oxy-btn--primary {
+  background-color: #ededed;
+  color: var(--oxy-bg);
+}
+
+.oxy-btn--primary:hover { background-color: #ffffff; }
+.oxy-btn--primary:active:not(:disabled) { background-color: #e0e0e0; }
+
+.oxy-btn--secondary {
+  background-color: var(--oxy-surface-2);
+  border-color: var(--oxy-border);
+  color: #e4e4e7;
+}
+
+.oxy-btn--secondary:hover {
+  background-color: #161616;
+  border-color: var(--oxy-border-strong);
+  color: var(--oxy-text);
+}
+
+.oxy-btn--ghost { color: var(--oxy-text-2); }
+
+.oxy-btn--ghost:hover {
+  background-color: var(--oxy-fill-2);
+  color: var(--oxy-text);
+}
+
+.oxy-btn--danger {
+  background-color: rgb(248 81 73 / 0.06);
+  border-color: rgb(248 81 73 / 0.28);
+  color: var(--oxy-danger);
+}
+
+.oxy-btn--danger:hover {
+  background-color: rgb(248 81 73 / 0.12);
+  border-color: rgb(248 81 73 / 0.45);
+}
+
+.oxy-btn--icon {
+  width: 32px;
+  padding: 0;
+}
+
+.oxy-btn--icon.oxy-btn--sm { width: 28px; }
+.oxy-btn--icon.oxy-btn--lg { width: 36px; }
+
+.oxy-btn--block { width: 100%; }
+
+/* ============================================================================
+   FIELDS
+   ========================================================================== */
+
+.oxy-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--oxy-s-1-5);
+}
+
+.oxy-label {
+  font-size: var(--oxy-fs-caption);
+  font-weight: 500;
+  color: var(--oxy-text-2);
+  letter-spacing: 0.005em;
+}
+
+.oxy-label__optional {
+  color: var(--oxy-text-3);
+  font-weight: 400;
+}
+
+.oxy-hint {
+  font-size: var(--oxy-fs-caption);
+  color: var(--oxy-text-3);
+  line-height: 1.4;
+}
+
+.oxy-error {
+  font-size: var(--oxy-fs-caption);
+  color: var(--oxy-danger);
+  line-height: 1.4;
+}
+
+.oxy-input,
+.oxy-textarea,
+.oxy-select {
+  width: 100%;
+  min-height: 32px;
+  padding: 0 10px;
+  background-color: var(--oxy-surface);
+  border: 1px solid var(--oxy-border);
+  border-radius: var(--oxy-radius-sm);
+  color: var(--oxy-text);
+  font-size: var(--oxy-fs-ui);
+  font-weight: 400;
+  line-height: 1.4;
+  transition:
+    border-color var(--oxy-dur-1) var(--oxy-ease-out),
+    background-color var(--oxy-dur-1) var(--oxy-ease-out),
+    box-shadow var(--oxy-dur-1) var(--oxy-ease-out);
+}
+
+.oxy-textarea {
+  padding: 8px 10px;
+  min-height: 76px;
+  resize: vertical;
+}
+
+.oxy-select {
+  appearance: none;
+  padding-right: 30px;
+  background-image: linear-gradient(45deg, transparent 50%, #666 50%),
+    linear-gradient(135deg, #666 50%, transparent 50%);
+  background-position: calc(100% - 15px) 14px, calc(100% - 11px) 14px;
+  background-size: 4px 4px, 4px 4px;
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+
+.oxy-input::placeholder,
+.oxy-textarea::placeholder {
+  color: var(--oxy-text-3);
+  opacity: 1;
+}
+
+.oxy-input:hover,
+.oxy-textarea:hover,
+.oxy-select:hover {
+  border-color: var(--oxy-border-strong);
+}
+
+.oxy-input:focus,
+.oxy-textarea:focus,
+.oxy-select:focus {
+  outline: none;
+  border-color: #3a3a3a;
+  background-color: var(--oxy-surface-2);
+  box-shadow: 0 0 0 3px var(--oxy-ring-soft);
+}
+
+.oxy-input:disabled,
+.oxy-textarea:disabled,
+.oxy-select:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.oxy-input[aria-invalid="true"],
+.oxy-textarea[aria-invalid="true"] {
+  border-color: rgb(248 81 73 / 0.5);
+}
+
+.oxy-input[aria-invalid="true"]:focus,
+.oxy-textarea[aria-invalid="true"]:focus {
+  border-color: rgb(248 81 73 / 0.7);
+  box-shadow: 0 0 0 3px rgb(248 81 73 / 0.1);
+}
+
+/* Input with a leading icon or a trailing hint. */
+.oxy-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.oxy-input-wrap > svg {
+  position: absolute;
+  left: 10px;
+  width: 14px;
+  height: 14px;
+  color: var(--oxy-text-3);
+  pointer-events: none;
+}
+
+.oxy-input-wrap > .oxy-input { padding-left: 30px; }
+
+.oxy-input-wrap > .oxy-kbd {
+  position: absolute;
+  right: 8px;
+  pointer-events: none;
+}
+
+/* ============================================================================
+   CARDS & PANELS
+   ========================================================================== */
+
+.oxy-card {
+  position: relative;
+  background-color: var(--oxy-surface);
+  border: 1px solid var(--oxy-border);
+  border-radius: var(--oxy-radius-md);
+  overflow: hidden;
+}
+
+.oxy-card--flat { background-color: transparent; }
+.oxy-card--pad { padding: var(--oxy-s-4); }
+.oxy-card--pad-lg { padding: var(--oxy-s-5); }
+
+.oxy-card--interactive {
+  cursor: pointer;
+  transition:
+    border-color var(--oxy-dur-1) var(--oxy-ease-out),
+    background-color var(--oxy-dur-1) var(--oxy-ease-out);
+}
+
+.oxy-card--interactive:hover {
+  border-color: var(--oxy-border-strong);
+  background-color: #0d0d0d;
+}
+
+.oxy-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--oxy-s-3);
+  min-height: 44px;
+  padding: 0 var(--oxy-s-4);
+  border-bottom: 1px solid var(--oxy-border-subtle);
+}
+
+.oxy-card__title {
+  font-size: var(--oxy-fs-ui);
+  font-weight: 500;
+  color: var(--oxy-text);
+  letter-spacing: -0.005em;
+}
+
+.oxy-card__desc {
+  font-size: var(--oxy-fs-caption);
+  color: var(--oxy-text-3);
+}
+
+.oxy-card__body { padding: var(--oxy-s-4); }
+
+.oxy-card__foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--oxy-s-2);
+  padding: var(--oxy-s-3) var(--oxy-s-4);
+  border-top: 1px solid var(--oxy-border-subtle);
+}
+
+/* Metric card — one number, one label, one delta. Nothing else. */
+.oxy-metric {
+  display: flex;
+  flex-direction: column;
+  gap: var(--oxy-s-2);
+  padding: var(--oxy-s-4);
+  background-color: var(--oxy-surface);
+  border: 1px solid var(--oxy-border);
+  border-radius: var(--oxy-radius-md);
+}
+
+.oxy-metric__label {
+  font-size: var(--oxy-fs-11);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--oxy-text-3);
+}
+
+.oxy-metric__row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--oxy-s-2);
+}
+
+.oxy-metric__value {
+  font-size: var(--oxy-fs-24);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  color: var(--oxy-text);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.oxy-metric__unit {
+  font-size: var(--oxy-fs-caption);
+  color: var(--oxy-text-3);
+}
+
+.oxy-delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: var(--oxy-fs-caption);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.oxy-delta--good { color: var(--oxy-success); }
+.oxy-delta--bad { color: var(--oxy-danger); }
+.oxy-delta--flat { color: var(--oxy-text-3); }
+
+/* ============================================================================
+   BADGES, KBD, TOOLTIP
+   ========================================================================== */
+
+.oxy-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 20px;
+  padding: 0 6px;
+  border: 1px solid var(--oxy-border);
+  border-radius: var(--oxy-radius-xs);
+  background-color: var(--oxy-surface-2);
+  color: var(--oxy-text-2);
+  font-size: var(--oxy-fs-11);
+  font-weight: 500;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.oxy-badge__dot {
+  width: 5px;
+  height: 5px;
+  border-radius: var(--oxy-radius-full);
+  background-color: currentColor;
+  flex: none;
+}
+
+.oxy-badge--success {
+  color: var(--oxy-success);
+  border-color: rgb(63 185 80 / 0.24);
+  background-color: rgb(63 185 80 / 0.08);
+}
+
+.oxy-badge--warning {
+  color: var(--oxy-warning);
+  border-color: rgb(210 153 34 / 0.24);
+  background-color: rgb(210 153 34 / 0.08);
+}
+
+.oxy-badge--danger {
+  color: var(--oxy-danger);
+  border-color: rgb(248 81 73 / 0.24);
+  background-color: rgb(248 81 73 / 0.08);
+}
+
+.oxy-badge--info {
+  color: var(--oxy-info);
+  border-color: rgb(88 166 255 / 0.24);
+  background-color: rgb(88 166 255 / 0.08);
+}
+
+.oxy-badge--solid {
+  background-color: var(--oxy-surface-3);
+  border-color: var(--oxy-border-strong);
+  color: var(--oxy-text);
+}
+
+.oxy-kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border: 1px solid var(--oxy-border);
+  border-radius: var(--oxy-radius-xs);
+  background-color: var(--oxy-surface-2);
+  color: var(--oxy-text-3);
+  font-family: var(--oxy-font-sans);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1;
+}
+
+/* CSS-only tooltip. Delay on the way in, instant on the way out. */
+.oxy-tip {
+  position: relative;
+}
+
+.oxy-tip::after {
+  content: attr(data-tip);
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  z-index: var(--oxy-z-tooltip);
+  max-width: 240px;
+  padding: 5px 8px;
+  border: 1px solid var(--oxy-border-strong);
+  border-radius: var(--oxy-radius-xs);
+  background-color: var(--oxy-surface-3);
+  color: #e4e4e7;
+  font-size: var(--oxy-fs-caption);
+  font-weight: 400;
+  line-height: 1.35;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 2px);
+  transition:
+    opacity var(--oxy-dur-1) var(--oxy-ease-out),
+    transform var(--oxy-dur-1) var(--oxy-ease-out);
+}
+
+.oxy-tip:hover::after,
+.oxy-tip:focus-visible::after {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  transition-delay: 260ms;
+}
+
+/* ============================================================================
+   APP SHELL
+   ========================================================================== */
+
+.oxy-shell {
+  display: grid;
+  grid-template-columns: var(--oxy-sidebar-w) minmax(0, 1fr);
+  min-height: 100vh;
+  min-height: 100dvh;
+  background-color: var(--oxy-bg);
+}
+
+.oxy-sidebar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--oxy-s-1);
+  padding: var(--oxy-s-3) var(--oxy-s-2);
+  border-right: 1px solid var(--oxy-border-subtle);
+  background-color: #070707;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
+}
+
+.oxy-sidebar__brand {
+  display: flex;
+  align-items: center;
+  gap: var(--oxy-s-2);
+  height: 32px;
+  padding: 0 var(--oxy-s-2);
+  margin-bottom: var(--oxy-s-2);
+}
+
+.oxy-sidebar__mark {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: var(--oxy-radius-xs);
+  background-color: var(--oxy-text);
+  color: var(--oxy-bg);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  flex: none;
+}
+
+.oxy-sidebar__name {
+  font-size: var(--oxy-fs-ui);
+  font-weight: 600;
+  color: var(--oxy-text);
+  letter-spacing: -0.01em;
+}
+
+.oxy-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.oxy-nav__label {
+  padding: var(--oxy-s-3) var(--oxy-s-2) var(--oxy-s-1);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #525252;
+}
+
+.oxy-nav__item {
+  display: flex;
+  align-items: center;
+  gap: var(--oxy-s-2);
+  height: 30px;
+  padding: 0 var(--oxy-s-2);
+  border-radius: var(--oxy-radius-sm);
+  color: var(--oxy-text-2);
+  font-size: var(--oxy-fs-ui);
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color var(--oxy-dur-1) var(--oxy-ease-out),
+    color var(--oxy-dur-1) var(--oxy-ease-out);
+}
+
+.oxy-nav__item svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  opacity: 0.75;
+  stroke-width: 1.6;
+}
+
+.oxy-nav__item:hover {
+  background-color: var(--oxy-fill-2);
+  color: #e4e4e7;
+  text-decoration: none;
+}
+
+.oxy-nav__item[aria-current="page"],
+.oxy-nav__item.is-active {
+  background-color: var(--oxy-surface-2);
+  color: var(--oxy-text);
+}
+
+.oxy-nav__item[aria-current="page"] svg,
+.oxy-nav__item.is-active svg {
+  opacity: 1;
+}
+
+.oxy-nav__count {
+  margin-left: auto;
+  font-size: var(--oxy-fs-11);
+  color: var(--oxy-text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.oxy-sidebar__foot {
+  margin-top: auto;
+  padding-top: var(--oxy-s-2);
+  border-top: 1px solid var(--oxy-border-subtle);
+}
+
+.oxy-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.oxy-topbar {
+  display: flex;
+  align-items: center;
+  gap: var(--oxy-s-3);
+  height: var(--oxy-topbar-h);
+  padding: 0 var(--oxy-s-6);
+  border-bottom: 1px solid var(--oxy-border-subtle);
+  background-color: rgb(5 5 5 / 0.8);
+  backdrop-filter: blur(12px);
+  position: sticky;
+  top: 0;
+  z-index: var(--oxy-z-sticky);
+}
+
+.oxy-content {
+  flex: 1;
+  width: 100%;
+  max-width: var(--oxy-content-max);
+  padding: var(--oxy-s-6) var(--oxy-s-6) var(--oxy-s-12);
+}
+
+.oxy-page-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--oxy-s-4);
+  margin-bottom: var(--oxy-s-6);
+}
+
+.oxy-page-head__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--oxy-s-1);
+  min-width: 0;
+}
+
+.oxy-page-head__title {
+  font-size: var(--oxy-fs-title);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--oxy-text);
+}
+
+.oxy-page-head__desc {
+  font-size: var(--oxy-fs-ui);
+  color: var(--oxy-text-3);
+}
+
+.oxy-page-head__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--oxy-s-2);
+  flex: none;
+}
+
+/* ============================================================================
+   TABS & SEGMENTED CONTROL
+   ========================================================================== */
+
+.oxy-tabs {
+  display: flex;
+  align-items: center;
+  gap: var(--oxy-s-4);
+  border-bottom: 1px solid var(--oxy-border-subtle);
+}
+
+.oxy-tab {
+  position: relative;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--oxy-text-3);
+  font-size: var(--oxy-fs-ui);
+  font-weight: 500;
+  cursor: pointer;
+  transition: color var(--oxy-dur-1) var(--oxy-ease-out);
+}
+
+.oxy-tab:hover { color: var(--oxy-text-2); }
+
+.oxy-tab[aria-selected="true"] {
+  color: var(--oxy-text);
+}
+
+.oxy-tab[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -1px;
+  height: 1px;
+  background-color: var(--oxy-text);
+}
+
+.oxy-segmented {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--oxy-border);
+  border-radius: var(--oxy-radius-sm);
+  background-color: var(--oxy-surface);
+}
+
+.oxy-segmented__opt {
+  height: 24px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--oxy-radius-xs);
+  background: none;
+  color: var(--oxy-text-3);
+  font-size: var(--oxy-fs-caption);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color var(--oxy-dur-1) var(--oxy-ease-out),
+    color var(--oxy-dur-1) var(--oxy-ease-out);
+}
+
+.oxy-segmented__opt:hover { color: var(--oxy-text-2); }
+
+.oxy-segmented__opt[aria-pressed="true"] {
+  background-color: var(--oxy-surface-3);
+  color: var(--oxy-text);
+}
+
+/* ============================================================================
+   TABLE
+   ========================================================================== */
+
+.oxy-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.oxy-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.oxy-table thead th {
+  height: 32px;
+  padding: 0 var(--oxy-s-4) var(--oxy-s-2);
+  border-bottom: 1px solid var(--oxy-border);
+  color: var(--oxy-text-3);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-align: inherit;
+  text-transform: uppercase;
+  white-space: nowrap;
+  position: sticky;
+  top: 0;
+  background-color: var(--oxy-surface);
+  z-index: var(--oxy-z-sticky);
+}
+
+.oxy-table thead th.is-num { text-align: right; }
+
+.oxy-table tbody td {
+  height: 44px;
+  padding: 0 var(--oxy-s-4);
+  border-bottom: 1px solid var(--oxy-border-subtle);
+  color: var(--oxy-text-2);
+  font-size: var(--oxy-fs-ui);
+  vertical-align: middle;
+}
+
+.oxy-table tbody tr:last-child td { border-bottom: 0; }
+
+.oxy-table tbody tr {
+  transition: background-color var(--oxy-dur-1) var(--oxy-ease-out);
+}
+
+.oxy-table tbody tr:hover { background-color: var(--oxy-fill-1); }
+
+.oxy-table .is-primary { color: var(--oxy-text); font-weight: 500; }
+.oxy-table .is-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--oxy-text);
+}
+
+.oxy-table--dense tbody td { height: 36px; }
+
+.oxy-table__row-action {
+  opacity: 0;
+  transition: opacity var(--oxy-dur-1) var(--oxy-ease-out);
+}
+
+.oxy-table tbody tr:hover .oxy-table__row-action,
+.oxy-table tbody tr:focus-within .oxy-table__row-action {
+  opacity: 1;
+}
+
+.oxy-table caption {
+  caption-side: top;
+  text-align: left;
+  padding: 0 0 var(--oxy-s-2);
+  font-size: var(--oxy-fs-caption);
+  color: var(--oxy-text-3);
+}
+
+/* ============================================================================
+   OVERLAY, MODAL, MENU, TOAST
+   ========================================================================== */
+
+.oxy-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--oxy-z-overlay);
+  display: grid;
+  place-items: center;
+  padding: var(--oxy-s-4);
+  background-color: rgb(5 5 5 / 0.72);
+  backdrop-filter: blur(4px);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity var(--oxy-dur-2) var(--oxy-ease-out),
+    visibility var(--oxy-dur-2) var(--oxy-ease-out);
+}
+
+.oxy-overlay.is-open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.oxy-modal {
+  width: 100%;
+  max-width: 480px;
+  max-height: calc(100dvh - 2 * var(--oxy-s-4));
+  display: flex;
+  flex-direction: column;
+  background-color: var(--oxy-surface);
+  border-radius: var(--oxy-radius-lg);
+  box-shadow: var(--oxy-shadow-modal);
+  overflow: hidden;
+  transform: translateY(8px) scale(0.985);
+  opacity: 0;
+  transition:
+    transform var(--oxy-dur-3) var(--oxy-ease-out),
+    opacity var(--oxy-dur-2) var(--oxy-ease-out);
+}
+
+.oxy-overlay.is-open .oxy-modal {
+  transform: none;
+  opacity: 1;
+}
+
+.oxy-modal--md { max-width: 560px; }
+.oxy-modal--lg { max-width: 720px; }
+
+.oxy-modal__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--oxy-s-3);
+  padding: var(--oxy-s-4) var(--oxy-s-4) var(--oxy-s-3);
+}
+
+.oxy-modal__title {
+  font-size: var(--oxy-fs-16);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--oxy-text);
+}
+
+.oxy-modal__desc {
+  margin-top: var(--oxy-s-1);
+  font-size: var(--oxy-fs-caption);
+  color: var(--oxy-text-3);
+  line-height: 1.5;
+}
+
+.oxy-modal__body {
+  flex: 1;
+  padding: 0 var(--oxy-s-4) var(--oxy-s-4);
+  overflow-y: auto;
+}
+
+.oxy-modal__foot {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--oxy-s-2);
+  padding: var(--oxy-s-3) var(--oxy-s-4);
+  border-top: 1px solid var(--oxy-border-subtle);
+  background-color: var(--oxy-surface);
+}
+
+/* Floating menu / dropdown */
+.oxy-menu {
+  min-width: 200px;
+  padding: var(--oxy-s-1);
+  border: 1px solid var(--oxy-border);
+  border-radius: var(--oxy-radius-md);
+  background-color: var(--oxy-glass);
+  backdrop-filter: blur(var(--oxy-blur)) saturate(140%);
+  box-shadow: var(--oxy-shadow-popover);
+  transform-origin: top left;
+}
+
+.oxy-menu__item {
+  display: flex;
+  align-items: center;
+  gap: var(--oxy-s-2);
+  width: 100%;
+  height: 30px;
+  padding: 0 var(--oxy-s-2);
+  border: 0;
+  border-radius: var(--oxy-radius-xs);
+  background: none;
+  color: var(--oxy-text-2);
+  font-size: var(--oxy-fs-ui);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    background-color var(--oxy-dur-1) var(--oxy-ease-out),
+    color var(--oxy-dur-1) var(--oxy-ease-out);
+}
+
+.oxy-menu__item svg { width: 14px; height: 14px; opacity: 0.75; }
+
+.oxy-menu__item:hover {
+  background-color: var(--oxy-fill-2);
+  color: var(--oxy-text);
+}
+
+.oxy-menu__item--danger { color: var(--oxy-danger); }
+.oxy-menu__item--danger:hover { background-color: rgb(248 81 73 / 0.1); color: var(--oxy-danger); }
+
+.oxy-menu__shortcut {
+  margin-left: auto;
+  font-size: var(--oxy-fs-11);
+  color: var(--oxy-text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.oxy-menu__sep {
+  height: 1px;
+  margin: var(--oxy-s-1) 0;
+  background-color: var(--oxy-border-subtle);
+}
+
+/* Toast */
+.oxy-toast {
+  position: fixed;
+  right: var(--oxy-s-6);
+  bottom: var(--oxy-s-6);
+  z-index: var(--oxy-z-toast);
+  display: flex;
+  align-items: flex-start;
+  gap: var(--oxy-s-3);
+  width: 340px;
+  max-width: calc(100vw - 2 * var(--oxy-s-4));
+  padding: var(--oxy-s-3) var(--oxy-s-4);
+  border: 1px solid var(--oxy-border);
+  border-radius: var(--oxy-radius-md);
+  background-color: var(--oxy-surface-2);
+  box-shadow: var(--oxy-shadow-popover);
+  animation: oxy-toast-in var(--oxy-dur-3) var(--oxy-ease-out);
+}
+
+.oxy-toast__title {
+  font-size: var(--oxy-fs-ui);
+  font-weight: 500;
+  color: var(--oxy-text);
+}
+
+.oxy-toast__desc {
+  margin-top: 2px;
+  font-size: var(--oxy-fs-caption);
+  color: var(--oxy-text-3);
+  line-height: 1.45;
+}
+
+@keyframes oxy-toast-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* ============================================================================
+   COMMAND PALETTE (⌘K)
+   ========================================================================== */
+
+.oxy-cmd-overlay {
+  align-items: start;
+  padding-top: 18vh;
+}
+
+.oxy-cmd {
+  width: 100%;
+  max-width: 560px;
+  border: 1px solid var(--oxy-border);
+  border-radius: var(--oxy-radius-lg);
+  background-color: var(--oxy-glass);
+  backdrop-filter: blur(var(--oxy-blur)) saturate(140%);
+  box-shadow: var(--oxy-shadow-modal);
+  overflow: hidden;
+  transform: scale(0.985);
+  opacity: 0;
+  transition:
+    transform var(--oxy-dur-2) var(--oxy-ease-out),
+    opacity var(--oxy-dur-2) var(--oxy-ease-out);
+}
+
+.oxy-overlay.is-open .oxy-cmd {
+  transform: none;
+  opacity: 1;
+}
+
+.oxy-cmd__input {
+  width: 100%;
+  height: 48px;
+  padding: 0 var(--oxy-s-4);
+  border: 0;
+  border-bottom: 1px solid var(--oxy-border-subtle);
+  background: none;
+  color: var(--oxy-text);
+  font-size: var(--oxy-fs-14);
+}
+
+.oxy-cmd__input::placeholder { color: var(--oxy-text-3); }
+.oxy-cmd__input:focus { outline: none; }
+
+.oxy-cmd__list {
+  max-height: 320px;
+  overflow-y: auto;
+  padding: var(--oxy-s-1);
+}
+
+.oxy-cmd__group {
+  padding: var(--oxy-s-2) var(--oxy-s-2) var(--oxy-s-1);
+  font-size: var(--oxy-fs-11);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #525252;
+}
+
+.oxy-cmd__item[aria-selected="true"] {
+  background-color: var(--oxy-fill-3);
+  color: var(--oxy-text);
+}
+
+/* ============================================================================
+   EMPTY STATE, SKELETON, SPINNER
+   ========================================================================== */
+
+.oxy-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--oxy-s-2);
+  padding: var(--oxy-s-12) var(--oxy-s-4);
+  text-align: center;
+}
+
+.oxy-empty__icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  margin-bottom: var(--oxy-s-1);
+  border: 1px solid var(--oxy-border);
+  border-radius: var(--oxy-radius-sm);
+  color: var(--oxy-text-3);
+}
+
+.oxy-empty__icon svg { width: 15px; height: 15px; }
+
+.oxy-empty__title {
+  font-size: var(--oxy-fs-ui);
+  font-weight: 500;
+  color: var(--oxy-text);
+}
+
+.oxy-empty__desc {
+  max-width: 320px;
+  font-size: var(--oxy-fs-caption);
+  color: var(--oxy-text-3);
+  line-height: 1.5;
+}
+
+.oxy-skeleton {
+  border-radius: var(--oxy-radius-xs);
+  background-color: var(--oxy-fill-2);
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(255 255 255 / 0.05) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  animation: oxy-shimmer 1.4s linear infinite;
+}
+
+@keyframes oxy-shimmer {
+  from { background-position: 150% 0; }
+  to { background-position: -50% 0; }
+}
+
+.oxy-spinner {
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid var(--oxy-border-strong);
+  border-top-color: var(--oxy-text-2);
+  border-radius: var(--oxy-radius-full);
+  animation: oxy-spin 700ms linear infinite;
+}
+
+@keyframes oxy-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ============================================================================
+   RESPONSIVE
+   ========================================================================== */
+
+@media (max-width: 1024px) {
+  :root {
+    --oxy-content-max: 100%;
+  }
+
+  .oxy-content { padding: var(--oxy-s-5) var(--oxy-s-5) var(--oxy-s-10); }
+  .oxy-topbar { padding: 0 var(--oxy-s-5); }
+}
+
+@media (max-width: 860px) {
+  .oxy-shell { grid-template-columns: minmax(0, 1fr); }
+
+  .oxy-sidebar {
+    position: fixed;
+    z-index: var(--oxy-z-overlay);
+    width: var(--oxy-sidebar-w);
+    transform: translateX(-100%);
+    transition: transform var(--oxy-dur-3) var(--oxy-ease-out);
+    will-change: transform;
+  }
+
+  .oxy-sidebar.is-open { transform: none; }
+
+  .oxy-content { padding: var(--oxy-s-4) var(--oxy-s-4) var(--oxy-s-10); }
+  .oxy-topbar { padding: 0 var(--oxy-s-4); }
+
+  .oxy-page-head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .oxy-page-head__actions {
+    justify-content: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .oxy-toast { right: var(--oxy-s-4); bottom: var(--oxy-s-4); left: var(--oxy-s-4); width: auto; }
+}
+
+@media (max-width: 600px) {
+  .oxy-metric__value { font-size: var(--oxy-fs-20); }
+  .oxy-modal { max-width: 100%; }
+  .oxy-table thead th,
+  .oxy-table tbody td { padding-inline: var(--oxy-s-3); }
+
+  /* The primary action owns its own row rather than being squeezed. */
+  .oxy-page-head__actions > .oxy-btn--primary { flex: 1 1 100%; }
+}
+
+/* ============================================================================
+   REDUCED MOTION — honor it, everywhere, always.
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .oxy-skeleton {
+    animation: none;
+    background-image: none;
+  }
+}

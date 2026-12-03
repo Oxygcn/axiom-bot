@@ -1,0 +1,877 @@
+/* Прикладной слой панели. Токены — только из oxy.css, здесь ни одного «своего» цвета. */
+
+.icon {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.mono { font-family: var(--oxy-font-mono); font-size: 12px; }
+.hide-sm { display: inline; }
+
+/* ---- Сцена: шрифты, фон, свет -------------------------------------------- */
+
+:root {
+  --crm-font-display: "Playfair Display", Georgia, "Times New Roman", serif;
+  --crm-font-ui: "Oswald", var(--oxy-font-sans);
+  --crm-font-brand: "Hou", var(--crm-font-display);
+}
+
+/* Задний план: глубокий графит с мягкими световыми пятнами, зерном и
+   призрачным словом. Всё на токенах oxy.css — своих цветов нет. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.backdrop::before {
+  content: "";
+  position: absolute;
+  inset: -14%;
+  background:
+    radial-gradient(46% 38% at 16% -4%, color-mix(in oklab, var(--oxy-text) 8%, transparent), transparent 70%),
+    radial-gradient(34% 30% at 90% 2%, color-mix(in oklab, var(--oxy-text) 4%, transparent), transparent 72%),
+    radial-gradient(80% 55% at 52% 112%, color-mix(in oklab, var(--oxy-text) 3%, transparent), transparent 70%);
+  animation: crm-breathe 26s var(--oxy-ease-in-out) infinite alternate;
+}
+
+.backdrop__word {
+  position: absolute;
+  top: -10vh;
+  right: -3vw;
+  font-family: var(--crm-font-brand);
+  font-size: clamp(200px, 24vw, 460px);
+  line-height: 0.78;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  color: color-mix(in oklab, var(--oxy-text) 1.5%, transparent);
+  -webkit-text-stroke: 1px color-mix(in oklab, var(--oxy-text) 5%, transparent);
+  transform: rotate(-4deg);
+  transform-origin: top right;
+  user-select: none;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgb(0 0 0 / 0.5) 45%, transparent 78%);
+  mask-image: linear-gradient(180deg, #000 0%, rgb(0 0 0 / 0.5) 45%, transparent 78%);
+  animation: crm-drift 32s var(--oxy-ease-in-out) infinite alternate;
+}
+
+.backdrop__grain {
+  position: absolute;
+  inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E");
+  opacity: 0.05;
+  mix-blend-mode: overlay;
+}
+
+.oxy-shell {
+  position: relative;
+  z-index: 1;
+  background-color: transparent;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--oxy-text) 24%, transparent);
+  color: var(--oxy-text);
+}
+
+/* ---- Типографика: Playfair — заголовки, Oswald — интерфейс, Hou — бренд --- */
+
+.oxy-sidebar__mark {
+  font-family: var(--crm-font-display);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  padding-bottom: 2px;
+}
+
+.oxy-sidebar__name {
+  font-family: var(--crm-font-brand);
+  font-size: 18px;
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  line-height: 1;
+  padding-top: 2px;
+}
+
+.oxy-nav__label {
+  font-family: var(--crm-font-ui);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+}
+
+.oxy-nav__item {
+  font-family: var(--crm-font-ui);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.035em;
+}
+
+.oxy-nav__item[aria-current="page"],
+.oxy-nav__item.is-active { font-weight: 500; }
+
+.oxy-nav__count {
+  font-family: var(--crm-font-ui);
+  font-size: 10px;
+  letter-spacing: 0.05em;
+}
+
+.topbar-title {
+  font-family: var(--crm-font-ui);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--oxy-text-2);
+}
+
+.oxy-page-head__title {
+  font-family: var(--crm-font-display);
+  font-size: 31px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.08;
+}
+
+.oxy-page-head__desc { font-size: 12.5px; }
+
+.oxy-metric {
+  background-image: var(--oxy-grad-sheen);
+  transition:
+    border-color var(--oxy-dur-2) var(--oxy-ease-out),
+    transform var(--oxy-dur-2) var(--oxy-ease-out);
+}
+
+.oxy-metric:hover { border-color: var(--oxy-border-strong); transform: translateY(-1px); }
+
+.oxy-metric__label {
+  font-family: var(--crm-font-ui);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.18em;
+}
+
+.oxy-metric__value {
+  font-family: var(--crm-font-display);
+  font-size: 32px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  font-variant-numeric: lining-nums;
+}
+
+.oxy-metric__unit {
+  font-family: var(--crm-font-ui);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.metric__sub { font-size: 11.5px; }
+
+.oxy-card { background-image: var(--oxy-grad-sheen); }
+
+.section-head__title {
+  font-family: var(--crm-font-display);
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+}
+
+/* Базовый слой ставит 13px — здесь карточные заголовки крупнее. */
+.section-head .section-head__title {
+  font-size: 15px;
+  font-weight: 500;
+}
+
+.section-head__meta {
+  font-family: var(--crm-font-ui);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+}
+
+.oxy-table thead th {
+  font-family: var(--crm-font-ui);
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+}
+
+.oxy-table td { font-size: 12.5px; }
+
+.oxy-table .is-num {
+  font-family: var(--crm-font-ui);
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+.oxy-table td .sub { font-family: var(--oxy-font-sans); font-size: 10.5px; }
+
+.oxy-btn {
+  font-family: var(--crm-font-ui);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.oxy-badge {
+  font-family: var(--crm-font-ui);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+}
+
+.tag {
+  font-family: var(--crm-font-ui);
+  font-size: 10.5px;
+  letter-spacing: 0.05em;
+}
+
+.chip {
+  font-family: var(--crm-font-ui);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+}
+
+.chip__count {
+  font-family: var(--crm-font-ui);
+  font-size: 10px;
+}
+
+.oxy-segmented__opt {
+  font-family: var(--crm-font-ui);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+}
+
+.oxy-empty__title {
+  font-family: var(--crm-font-display);
+  font-size: 17px;
+  font-weight: 500;
+}
+
+.oxy-modal__title {
+  font-family: var(--crm-font-display);
+  font-size: 21px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+
+.toast__title {
+  font-family: var(--crm-font-ui);
+  font-size: 12px;
+  letter-spacing: 0.03em;
+}
+
+.drawer__label {
+  font-family: var(--crm-font-ui);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+}
+
+.drawer__addr { font-size: 12px; }
+
+.stat__label {
+  font-family: var(--crm-font-ui);
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+}
+
+.stat__value {
+  font-family: var(--crm-font-display);
+  font-size: 17px;
+  font-weight: 500;
+}
+
+/* Пары «ключ — значение»: подписи и числа набраны Oswald, чтобы совпадать
+   с остальными микро-лейблами панели. */
+.kv__k {
+  font-family: var(--crm-font-ui);
+  font-size: 10.5px;
+  font-weight: 400;
+  letter-spacing: 0.055em;
+  color: var(--oxy-text-3);
+}
+
+.kv__v {
+  margin-top: 2px;
+  font-family: var(--crm-font-ui);
+  font-size: 13.5px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: var(--oxy-text);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+/* В карточках строки не должны липнуть к рамке; в drawer'е отступы уже есть. */
+.oxy-card > .kv {
+  padding: var(--oxy-s-4) var(--oxy-s-4) var(--oxy-s-5);
+}
+
+/* Тонкий скроллбар в тон сцене. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--oxy-border-strong) transparent;
+}
+
+::-webkit-scrollbar { width: 10px; height: 10px; }
+
+::-webkit-scrollbar-thumb {
+  background: var(--oxy-border);
+  border: 3px solid var(--oxy-bg);
+  border-radius: var(--oxy-radius-full);
+}
+
+::-webkit-scrollbar-thumb:hover { background: var(--oxy-border-strong); }
+
+/* ---- Шапка и каркас ------------------------------------------------------ */
+
+.topbar-title {
+  font-size: var(--oxy-fs-ui);
+  font-weight: 500;
+  color: var(--oxy-text);
+  letter-spacing: -0.005em;
+}
+
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: var(--oxy-s-2);
+  margin-left: auto;
+}
+
+.beat {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding-right: var(--oxy-s-3);
+  font-size: var(--oxy-fs-caption);
+  color: var(--oxy-text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.dot {
+  width: 6px;
+  height: 6px;
+  border-radius: var(--oxy-radius-full);
+  flex: none;
+  background: var(--oxy-text-3);
+}
+
+.dot--on {
+  background: var(--oxy-success);
+  box-shadow: 0 0 0 3px color-mix(in oklab, var(--oxy-success) 14%, transparent);
+}
+
+.dot--warn { background: var(--oxy-warning); }
+.dot--bad { background: var(--oxy-danger); }
+.dot--idle { background: var(--oxy-text-3); }
+
+.menu-btn { display: none; }
+
+.bot-chip {
+  display: flex;
+  align-items: center;
+  gap: var(--oxy-s-2);
+  padding: 8px;
+  border: 1px solid var(--oxy-border);
+  border-radius: var(--oxy-radius-md);
+  background: var(--oxy-surface);
+}
+
+.bot-chip__text { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
+.bot-chip__title { font-size: var(--oxy-fs-12); font-weight: 500; color: var(--oxy-text-2); }
+.bot-chip__sub { font-size: var(--oxy-fs-11); color: var(--oxy-text-3); }
+
+/* ---- Страницы ------------------------------------------------------------ */
+
+.stack { display: flex; flex-direction: column; gap: var(--oxy-s-4); }
+.stack--tight { gap: var(--oxy-s-3); }
+
+.page-desc { font-size: var(--oxy-fs-caption); color: var(--oxy-text-3); margin-top: 2px; }
+
+.grid-kpi {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--oxy-s-3);
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: var(--oxy-s-4);
+  align-items: start;
+}
+
+.grid-2--even { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+.metric__sub {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--oxy-fs-caption);
+  color: var(--oxy-text-3);
+}
+
+.is-good { color: var(--oxy-success); }
+.is-bad { color: var(--oxy-danger); }
+.is-flat { color: var(--oxy-text-3); }
+
+/* Выравнивание чисел в таблицах и «главная» колонка строки. */
+.oxy-table .is-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.oxy-table .is-primary { color: var(--oxy-text); font-weight: 500; }
+
+/* Пары «ключ — значение» в карточках и drawer'е. */
+.kv {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--oxy-s-3) var(--oxy-s-4);
+}
+
+.kv > div { min-width: 0; }
+
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--oxy-s-3);
+  padding: 10px var(--oxy-s-4);
+  border: 1px solid var(--oxy-border);
+  border-radius: var(--oxy-radius-md);
+  background: var(--oxy-surface);
+  color: var(--oxy-text-2);
+  font-size: var(--oxy-fs-ui);
+  line-height: 1.5;
+}
+
+.notice .icon { margin-top: 2px; color: var(--oxy-text-3); }
+
+.notice--warn {
+  border-color: color-mix(in oklab, var(--oxy-warning) 32%, transparent);
+  background: color-mix(in oklab, var(--oxy-warning) 6%, transparent);
+}
+
+.notice--warn .icon { color: var(--oxy-warning); }
+
+.notice--danger {
+  border-color: color-mix(in oklab, var(--oxy-danger) 32%, transparent);
+  background: color-mix(in oklab, var(--oxy-danger) 6%, transparent);
+}
+
+.notice--danger .icon { color: var(--oxy-danger); }
+
+.notice__body { flex: 1; min-width: 0; }
+.notice__title { color: var(--oxy-text); font-weight: 500; }
+.notice__hint { color: var(--oxy-text-3); font-size: var(--oxy-fs-caption); margin-top: 2px; }
+.notice__hint code {
+  padding: 1px 5px;
+  border: 1px solid var(--oxy-border);
+  border-radius: var(--oxy-radius-xs);
+  background: var(--oxy-surface-2);
+  color: var(--oxy-text-2);
+}
+
+.section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--oxy-s-3);
+  min-height: 44px;
+  padding: 0 var(--oxy-s-4);
+  border-bottom: 1px solid var(--oxy-border-subtle);
+}
+
+.section-head__title { font-size: var(--oxy-fs-ui); font-weight: 500; color: var(--oxy-text); }
+.section-head__meta { font-size: var(--oxy-fs-caption); color: var(--oxy-text-3); font-variant-numeric: tabular-nums; }
+
+/* ---- Таблицы ------------------------------------------------------------- */
+
+.oxy-table td .sub { display: block; font-size: var(--oxy-fs-11); color: var(--oxy-text-3); margin-top: 1px; }
+.oxy-table tbody tr.rowlink { cursor: pointer; }
+.oxy-table .actions { text-align: right; }
+.oxy-table .row-btn { opacity: 0; transition: opacity var(--oxy-dur-1) var(--oxy-ease-out); }
+.oxy-table tbody tr:hover .row-btn,
+.oxy-table tbody tr:focus-within .row-btn { opacity: 1; }
+
+.table-empty { padding: var(--oxy-s-8) var(--oxy-s-4); }
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--oxy-s-3);
+  padding: var(--oxy-s-2) var(--oxy-s-4);
+  border-top: 1px solid var(--oxy-border-subtle);
+  font-size: var(--oxy-fs-caption);
+  color: var(--oxy-text-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.pagination__btns { display: flex; align-items: center; gap: var(--oxy-s-2); }
+
+/* ---- Бейджи и чипы ------------------------------------------------------- */
+
+.side { display: inline-flex; align-items: center; gap: 5px; }
+.side .oxy-badge__dot { background: var(--oxy-text-3); }
+.side--buy .oxy-badge__dot { background: var(--oxy-success); }
+.side--sell .oxy-badge__dot { background: var(--oxy-danger); }
+.side--add .oxy-badge__dot { background: var(--oxy-warning); }
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 6px;
+  border: 1px solid var(--oxy-border);
+  border-radius: var(--oxy-radius-xs);
+  background: var(--oxy-surface-2);
+  color: var(--oxy-text-2);
+  font-size: var(--oxy-fs-11);
+  line-height: 1;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--oxy-s-2);
+  margin-bottom: var(--oxy-s-3);
+}
+
+.filters .oxy-input { width: 260px; }
+.filters .oxy-select { width: auto; min-width: 140px; }
+.filters__spacer { flex: 1; }
+
+.chips { display: flex; flex-wrap: wrap; gap: var(--oxy-s-1-5); }
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid var(--oxy-border);
+  border-radius: var(--oxy-radius-sm);
+  background: var(--oxy-surface);
+  color: var(--oxy-text-2);
+  font-size: var(--oxy-fs-caption);
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--oxy-dur-1) var(--oxy-ease-out),
+    border-color var(--oxy-dur-1) var(--oxy-ease-out), color var(--oxy-dur-1) var(--oxy-ease-out);
+}
+
+.chip:hover { border-color: var(--oxy-border-strong); color: var(--oxy-text); }
+.chip[aria-pressed="true"] { background: var(--oxy-surface-3); border-color: var(--oxy-border-strong); color: var(--oxy-text); }
+.chip__count { color: var(--oxy-text-3); font-variant-numeric: tabular-nums; }
+.chip[aria-pressed="true"] .chip__count { color: var(--oxy-text-2); }
+
+/* ---- Health и значения --------------------------------------------------- */
+
+.health { display: inline-flex; align-items: center; gap: 6px; }
+.health__track {
+  width: 38px;
+  height: 4px;
+  border-radius: var(--oxy-radius-full);
+  background: var(--oxy-surface-3);
+  overflow: hidden;
+}
+.health__fill { height: 100%; background: var(--oxy-text-3); }
+.health__fill--good { background: var(--oxy-success); }
+.health__fill--mid { background: var(--oxy-warning); }
+.health__fill--weak { background: var(--oxy-danger); }
+.health__num { font-size: var(--oxy-fs-11); color: var(--oxy-text-3); font-variant-numeric: tabular-nums; }
+
+/* ---- График PnL по дням -------------------------------------------------- */
+
+.chart { display: flex; gap: 6px; padding: var(--oxy-s-4); position: relative; }
+.chart__col { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.chart__up { height: 48px; display: flex; align-items: flex-end; border-bottom: 1px solid var(--oxy-border); }
+.chart__down { height: 48px; display: flex; align-items: flex-start; }
+.chart__bar { width: 100%; border-radius: 2px; min-height: 2px; }
+.chart__bar--pos { background: color-mix(in oklab, var(--oxy-success) 62%, transparent); }
+.chart__bar--neg { background: color-mix(in oklab, var(--oxy-danger) 62%, transparent); }
+.chart__label {
+  text-align: center;
+  font-size: 10px;
+  color: var(--oxy-text-3);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+/* Пустое окно графика: ось рисуется, но подписываем, что баров нет. */
+.chart__hint {
+  position: absolute;
+  left: var(--oxy-s-4);
+  right: var(--oxy-s-4);
+  top: var(--oxy-s-4);
+  bottom: calc(var(--oxy-s-4) + 16px);
+  display: grid;
+  place-items: center;
+  font-family: var(--crm-font-ui);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-align: center;
+  color: var(--oxy-text-3);
+  pointer-events: none;
+}
+
+/* Плашка поверх осевой линии, чтобы текст не резался штрихами. */
+.chart__hint > span {
+  padding: 0 var(--oxy-s-3);
+  background-color: var(--oxy-surface);
+}
+
+/* ---- Дровер дева --------------------------------------------------------- */
+
+.drawer-overlay { place-items: stretch end; padding: 0; }
+.drawer {
+  max-width: 680px;
+  width: 100%;
+  height: 100dvh;
+  max-height: 100dvh;
+  border-radius: 0;
+  border-left: 1px solid var(--oxy-border);
+  transform: translateX(16px);
+  box-shadow: none;
+}
+.oxy-overlay.is-open .drawer { transform: none; }
+#drawerContent { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+
+.drawer__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--oxy-s-3);
+  padding: var(--oxy-s-4);
+  border-bottom: 1px solid var(--oxy-border-subtle);
+}
+
+.drawer__title { display: flex; align-items: center; gap: var(--oxy-s-2); flex-wrap: wrap; }
+.drawer__addr { font-family: var(--oxy-font-mono); font-size: var(--oxy-fs-13); color: var(--oxy-text); }
+.drawer__sub { font-size: var(--oxy-fs-caption); color: var(--oxy-text-3); margin-top: 4px; }
+.drawer__body { flex: 1; overflow-y: auto; padding: var(--oxy-s-4); display: flex; flex-direction: column; gap: var(--oxy-s-4); }
+.drawer__block { display: flex; flex-direction: column; gap: var(--oxy-s-2); }
+.drawer__label {
+  font-size: var(--oxy-fs-11);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--oxy-text-3);
+}
+.drawer__row { display: flex; align-items: center; gap: var(--oxy-s-2); }
+.drawer__actions { display: flex; gap: var(--oxy-s-2); flex-wrap: wrap; }
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  border: 1px solid var(--oxy-border);
+  border-radius: var(--oxy-radius-md);
+  background: var(--oxy-border-subtle);
+  overflow: hidden;
+}
+.stat { background: var(--oxy-surface); padding: 10px 12px; }
+.stat__label { font-size: var(--oxy-fs-11); color: var(--oxy-text-3); }
+.stat__value { font-size: var(--oxy-fs-16); font-weight: 500; color: var(--oxy-text); font-variant-numeric: tabular-nums; margin-top: 2px; }
+
+.note-form { display: flex; flex-direction: column; gap: var(--oxy-s-2); }
+.note-form__foot { display: flex; justify-content: flex-end; gap: var(--oxy-s-2); }
+
+.scroll-y { max-height: 300px; overflow-y: auto; }
+.scroll-y--tall { max-height: 420px; }
+
+/* ---- Тосты и скелетоны --------------------------------------------------- */
+
+.toast-host {
+  position: fixed;
+  right: var(--oxy-s-6);
+  bottom: var(--oxy-s-6);
+  z-index: var(--oxy-z-toast);
+  display: flex;
+  flex-direction: column;
+  gap: var(--oxy-s-2);
+}
+
+.toast {
+  width: 340px;
+  max-width: calc(100vw - 2 * var(--oxy-s-4));
+  padding: var(--oxy-s-3) var(--oxy-s-4);
+  border: 1px solid var(--oxy-border);
+  border-radius: var(--oxy-radius-md);
+  background: var(--oxy-surface-2);
+  box-shadow: var(--oxy-shadow-popover);
+  animation: oxy-toast-in var(--oxy-dur-3) var(--oxy-ease-out);
+}
+.toast__title { font-size: var(--oxy-fs-ui); font-weight: 500; color: var(--oxy-text); }
+.toast__desc { margin-top: 2px; font-size: var(--oxy-fs-caption); color: var(--oxy-text-3); line-height: 1.45; }
+
+.skeleton-card { padding: var(--oxy-s-4); display: flex; flex-direction: column; gap: var(--oxy-s-3); }
+.skeleton-line { height: 12px; }
+.skeleton-line--wide { width: 60%; }
+.skeleton-line--narrow { width: 32%; }
+.skeleton-block { height: 120px; border-radius: var(--oxy-radius-sm); }
+
+/* ---- Движение ------------------------------------------------------------ */
+
+@keyframes crm-rise {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes crm-breathe {
+  from { transform: scale(1); opacity: 0.85; }
+  to { transform: scale(1.08) translate3d(-1.5%, 1.5%, 0); opacity: 1; }
+}
+
+@keyframes crm-drift {
+  from { transform: rotate(-4deg) translate3d(0, 0, 0); }
+  to { transform: rotate(-3.2deg) translate3d(-1.5%, 1.2%, 0); }
+}
+
+@keyframes crm-bar {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+
+@keyframes crm-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes crm-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in oklab, var(--oxy-success) 24%, transparent); }
+  55% { box-shadow: 0 0 0 4px transparent; }
+}
+
+#view.view-enter > * { animation: crm-rise 0.55s var(--oxy-ease-out) both; }
+#view.view-enter > :nth-child(2) { animation-delay: 45ms; }
+#view.view-enter > :nth-child(3) { animation-delay: 90ms; }
+#view.view-enter > :nth-child(4) { animation-delay: 135ms; }
+#view.view-enter > :nth-child(5) { animation-delay: 180ms; }
+#view.view-enter > :nth-child(6) { animation-delay: 225ms; }
+#view.view-enter > :nth-child(7) { animation-delay: 270ms; }
+#view.view-enter > :nth-child(8) { animation-delay: 315ms; }
+#view.view-enter > :nth-child(n + 9) { animation-delay: 360ms; }
+
+#view.view-enter .chart__bar {
+  animation: crm-bar 0.65s var(--oxy-ease-out) both;
+  animation-delay: calc(var(--i, 0) * 26ms + 160ms);
+}
+
+#view.view-enter .health__fill {
+  transform-origin: left center;
+  animation: crm-grow 0.7s var(--oxy-ease-out) both;
+  animation-delay: 160ms;
+}
+
+.chart__bar--pos { transform-origin: bottom center; }
+.chart__bar--neg { transform-origin: top center; }
+
+.dot--on { animation: crm-pulse 2.6s var(--oxy-ease-out) infinite; }
+
+.oxy-overlay.is-open .drawer__body > * { animation: crm-rise 0.45s var(--oxy-ease-out) both; }
+.oxy-overlay.is-open .drawer__body > :nth-child(2) { animation-delay: 40ms; }
+.oxy-overlay.is-open .drawer__body > :nth-child(3) { animation-delay: 80ms; }
+.oxy-overlay.is-open .drawer__body > :nth-child(4) { animation-delay: 120ms; }
+.oxy-overlay.is-open .drawer__body > :nth-child(n + 5) { animation-delay: 160ms; }
+
+.oxy-btn:active { transform: translateY(1px); }
+
+.oxy-nav__item { position: relative; }
+
+.oxy-nav__item::before {
+  content: "";
+  position: absolute;
+  left: -6px;
+  top: 7px;
+  bottom: 7px;
+  width: 2px;
+  border-radius: var(--oxy-radius-full);
+  background: var(--oxy-text);
+  opacity: 0.8;
+  transform: scaleY(0);
+  transform-origin: center;
+  transition: transform var(--oxy-dur-3) var(--oxy-ease-out);
+}
+
+.oxy-nav__item[aria-current="page"]::before { transform: scaleY(1); }
+
+.oxy-nav__item .icon {
+  opacity: 0.72;
+  transition:
+    transform var(--oxy-dur-2) var(--oxy-ease-out),
+    opacity var(--oxy-dur-2) var(--oxy-ease-out);
+}
+
+.oxy-nav__item:hover .icon { transform: translateX(1px); opacity: 1; }
+.oxy-nav__item[aria-current="page"] .icon { opacity: 1; }
+
+.oxy-table tbody tr { transition: background-color var(--oxy-dur-1) var(--oxy-ease-out); }
+
+.drawer {
+  transition:
+    transform var(--oxy-dur-4) var(--oxy-ease-out),
+    opacity var(--oxy-dur-3) var(--oxy-ease-out);
+}
+
+/* ---- Адаптив ------------------------------------------------------------- */
+
+
+@media (max-width: 1180px) {
+  .grid-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grid-2 { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 860px) {
+  .menu-btn { display: inline-flex; }
+  .beat { display: none; }
+  .hide-sm { display: none; }
+  .drawer { max-width: 100%; }
+  .stat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .backdrop__word { display: none; }
+}
+
+@media (max-width: 640px) {
+  .grid-kpi { grid-template-columns: minmax(0, 1fr); }
+  .filters .oxy-input { width: 100%; }
+  .filters .oxy-select { flex: 1; }
+  .topbar-title { display: none; }
+  .toast-host { left: var(--oxy-s-4); right: var(--oxy-s-4); }
+  .toast { width: auto; }
+  .chart { gap: 3px; padding: var(--oxy-s-3); }
+  .chart__label { font-size: 9px; }
+  /* 14 подписей на 390px не влезают — оставляем каждую вторую. */
+  .chart__col:nth-child(even) .chart__label { visibility: hidden; }
+  /* На узком экране «макс. позиций» — наименее важная колонка стратегий. */
+  .strategies-table th:last-child,
+  .strategies-table td:last-child { display: none; }
+  .oxy-page-head__title { font-size: 26px; }
+  .oxy-metric__value { font-size: 28px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toast { animation: none; }
+  .backdrop::before,
+  .backdrop__word,
+  .dot--on,
+  #view.view-enter > *,
+  #view.view-enter .chart__bar,
+  #view.view-enter .health__fill,
+  .oxy-overlay.is-open .drawer__body > * { animation: none !important; }
+  .oxy-metric,
+  .oxy-btn,
+  .oxy-nav__item::before,
+  .oxy-nav__item .icon { transition: none; }
+}

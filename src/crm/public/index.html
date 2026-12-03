@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>axiom crm</title>
+  <link rel="stylesheet" href="/oxy.css">
+  <link rel="stylesheet" href="/fonts.css">
+  <link rel="stylesheet" href="/crm.css">
+  <link rel="preload" href="/fonts/playfair-display-var.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="preload" href="/fonts/oswald-var.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23ededed'/%3E%3Cpath d='M9 22 16 9l7 13h-3l-4-8-4 8Z' fill='%23050505'/%3E%3C/svg%3E">
+</head>
+<body>
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <defs>
+      <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+      <symbol id="i-layers" viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></symbol>
+      <symbol id="i-activity" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></symbol>
+      <symbol id="i-radio" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2"/><path d="M4.9 19.1a10 10 0 0 1 0-14.2M19.1 4.9a10 10 0 0 1 0 14.2M7.8 16.2a6 6 0 0 1 0-8.4M16.2 7.8a6 6 0 0 1 0 8.4"/></symbol>
+      <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+      <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></symbol>
+      <symbol id="i-sliders" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></symbol>
+      <symbol id="i-menu" viewBox="0 0 24 24"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></symbol>
+      <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></symbol>
+      <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+      <symbol id="i-chev-left" viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></symbol>
+      <symbol id="i-chev-right" viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"/></symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></symbol>
+      <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></symbol>
+      <symbol id="i-external" viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></symbol>
+      <symbol id="i-inbox" viewBox="0 0 24 24"><polyline points="22 12 16 12 14 15 10 15 8 12 2 12"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11Z"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="backdrop" aria-hidden="true">
+    <span class="backdrop__word">axiom</span>
+    <span class="backdrop__grain"></span>
+  </div>
+
+  <div class="oxy-shell">
+    <aside class="oxy-sidebar" id="sidebar">
+      <div class="oxy-sidebar__brand">
+        <span class="oxy-sidebar__mark">ax</span>
+        <span class="oxy-sidebar__name">axiom crm</span>
+      </div>
+
+      <nav class="oxy-nav" id="nav">
+        <span class="oxy-nav__label">торговля</span>
+        <a class="oxy-nav__item" href="#/overview" data-page="overview"><svg class="icon"><use href="#i-grid"/></svg>Обзор</a>
+        <a class="oxy-nav__item" href="#/positions" data-page="positions"><svg class="icon"><use href="#i-layers"/></svg>Позиции<span class="oxy-nav__count" id="navPositions"></span></a>
+        <a class="oxy-nav__item" href="#/trades" data-page="trades"><svg class="icon"><use href="#i-activity"/></svg>Сделки</a>
+        <a class="oxy-nav__item" href="#/signals" data-page="signals"><svg class="icon"><use href="#i-radio"/></svg>Сигналы</a>
+
+        <span class="oxy-nav__label">интел</span>
+        <a class="oxy-nav__item" href="#/devs" data-page="devs"><svg class="icon"><use href="#i-users"/></svg>Девы<span class="oxy-nav__count" id="navDevs"></span></a>
+        <a class="oxy-nav__item" href="#/narratives" data-page="narratives"><svg class="icon"><use href="#i-compass"/></svg>Нарративы</a>
+
+        <span class="oxy-nav__label">бот</span>
+        <a class="oxy-nav__item" href="#/settings" data-page="settings"><svg class="icon"><use href="#i-sliders"/></svg>Настройки</a>
+      </nav>
+
+      <div class="oxy-sidebar__foot">
+        <div class="bot-chip" id="botChip">
+          <span class="dot dot--idle"></span>
+          <div class="bot-chip__text">
+            <span class="bot-chip__title">бот офлайн</span>
+            <span class="bot-chip__sub">данные из файлов</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="oxy-main">
+      <header class="oxy-topbar">
+        <button class="oxy-btn oxy-btn--ghost oxy-btn--icon menu-btn" id="menuBtn" aria-label="Меню">
+          <svg class="icon"><use href="#i-menu"/></svg>
+        </button>
+        <span class="topbar-title" id="pageTitle">Обзор</span>
+        <div class="topbar-right">
+          <span class="beat" id="beat"><span class="dot dot--idle"></span><span id="beatText">нет связи</span></span>
+          <button class="oxy-btn oxy-btn--sm oxy-btn--secondary" id="refreshBtn">
+            <svg class="icon"><use href="#i-refresh"/></svg><span class="hide-sm">Обновить</span>
+          </button>
+          <button class="oxy-btn oxy-btn--sm oxy-btn--danger" id="haltBtn">
+            <svg class="icon"><use href="#i-pause"/></svg><span id="haltText">Стоп</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="oxy-content" id="view" aria-live="polite"></main>
+    </div>
+  </div>
+
+  <div class="oxy-overlay drawer-overlay" id="drawer" aria-hidden="true">
+    <div class="oxy-modal drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+      <div id="drawerContent"></div>
+    </div>
+  </div>
+
+  <div class="oxy-overlay" id="confirm" aria-hidden="true">
+    <div class="oxy-modal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+      <div class="oxy-modal__head">
+        <div>
+          <div class="oxy-modal__title" id="confirmTitle">Подтвердить</div>
+          <div class="oxy-modal__desc" id="confirmDesc"></div>
+        </div>
+        <button class="oxy-btn oxy-btn--ghost oxy-btn--icon oxy-btn--sm" data-close="confirm" aria-label="Закрыть">
+          <svg class="icon"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <div class="oxy-modal__foot">
+        <button class="oxy-btn oxy-btn--secondary" data-close="confirm">Отмена</button>
+        <button class="oxy-btn oxy-btn--danger" id="confirmOk">Закрыть позицию</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-host" id="toasts"></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

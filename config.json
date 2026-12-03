@@ -1,0 +1,600 @@
+{
+  "axiomUrl": "https://axiom.trade/pulse",
+  "browser": {
+    "mode": "cdp",
+    "cdpUrl": "http://127.0.0.1:9222"
+  },
+  "headless": false,
+  "fieldMap": {
+    "mint": [
+      "tokenAddress",
+      "mint",
+      "address",
+      "token_address",
+      "baseMint"
+    ],
+    "pair": [
+      "pairAddress",
+      "pair_address",
+      "poolAddress"
+    ],
+    "symbol": [
+      "token_ticker",
+      "tokenTicker",
+      "symbol",
+      "ticker"
+    ],
+    "name": [
+      "token_name",
+      "tokenName",
+      "name"
+    ],
+    "createdAt": [
+      "open_trading",
+      "createdAt",
+      "created_at",
+      "openTrading",
+      "timestamp"
+    ],
+    "mcap": [
+      "marketCapSol",
+      "marketCap",
+      "mcap",
+      "market_cap"
+    ],
+    "priceUsd": [
+      "priceUsd",
+      "price",
+      "price_usd"
+    ],
+    "liquidity": [
+      "initial_liquidity_sol",
+      "liquiditySol",
+      "liquidity",
+      "liquidityUsd"
+    ],
+    "volume": [
+      "volumeSol",
+      "volume",
+      "volume5m"
+    ],
+    "holders": [
+      "numHolders",
+      "holders",
+      "holderCount"
+    ],
+    "top10Pct": [
+      "top_10_holders",
+      "top10HoldersPercent",
+      "top10Pct",
+      "top10"
+    ],
+    "devPct": [
+      "dev_holds_percent",
+      "devHoldsPercent",
+      "devPct",
+      "devHolding"
+    ],
+    "bundlePct": [
+      "bundlersHoldPercent",
+      "bundlePct",
+      "bundlers"
+    ],
+    "buys": [
+      "buyCount",
+      "buys",
+      "txBuys"
+    ],
+    "sells": [
+      "sellCount",
+      "sells",
+      "txSells"
+    ],
+    "twitter": [
+      "twitter",
+      "twitterUrl"
+    ],
+    "telegram": [
+      "telegram",
+      "telegramUrl"
+    ],
+    "website": [
+      "website",
+      "websiteUrl"
+    ],
+    "migrated": [
+      "migrated",
+      "isMigrated",
+      "complete"
+    ]
+  },
+  "filters": {
+    "minLiquidity": 20,
+    "maxTop10Pct": 30,
+    "maxDevPct": 5,
+    "maxBundlePct": 10,
+    "requireSocial": true,
+    "maxAgeSec": 1800,
+    "minHolders": 50,
+    "maxSnipersPct": 10
+  },
+  "strategy": {
+    "enabled": false,
+    "_name": "momentum — старая стратегия (давление покупок/холдеры/объём)",
+    "minScore": 70,
+    "minScoreNew": 50,
+    "_minScoreNew": "Порог для немигрировавших токенов (New Pairs, Final Stretch). Без бонуса за миграцию их максимум ~85, реально 40–60",
+    "weights": {
+      "buyPressure": 30,
+      "holders": 20,
+      "volume": 25,
+      "freshness": 10,
+      "migrated": 15
+    },
+    "confirmSec": 15,
+    "_confirmSec": "Сколько секунд токен должен непрерывно проходить фильтры и скоринг, не падая в цене, прежде чем бот купит",
+    "_enabled": "Выключена: смотрит на накопленные цифры (всего холдеров, бонус за миграцию) и поэтому входит поздно. Её заменяет strategies.early"
+  },
+  "risk": {
+    "startBalance": 1,
+    "positionPct": 2,
+    "maxOpenPositions": 4,
+    "dailyStopPct": 10,
+    "cooldownSec": 3600,
+    "maxDrawdownPct": 0,
+    "_maxDrawdownPct": "Баланс упал на столько % от startBalance → жёсткий стоп до ручного /start. 0 = выкл",
+    "lossStreakPause": 0,
+    "lossStreakPauseMin": 60,
+    "_lossStreakPause": "После стольких минусовых сделок подряд — пауза lossStreakPauseMin минут. 0 = выкл",
+    "reserveSol": 0,
+    "minPositionSol": 0,
+    "maxPositionSol": 0,
+    "_dailyStopPct": "Дневной стоп считается по equity (баланс + открытые позиции по текущей цене)"
+  },
+  "exits": {
+    "stopLossPct": 25,
+    "takeProfits": [
+      {
+        "x": 1.5,
+        "sellPct": 40
+      },
+      {
+        "x": 2.5,
+        "sellPct": 30
+      }
+    ],
+    "trailingPct": 25,
+    "timeStopSec": 1200,
+    "timeStopMinX": 1.1,
+    "staleSec": 180,
+    "_staleSec": "Если по токену столько секунд нет апдейтов (ушёл из Pulse), позиция закрывается по последней цене. 0 = выключено",
+    "devSellExitPct": 0,
+    "_devSellExitPct": "Если доля дева упала на столько % от доли при входе — продаём всё (дев сливает). 0 = выкл. Переопределяется в strategies.*.exits",
+    "minPartSellSol": 0,
+    "_minPartSellSol": "Если частичная продажа по TP меньше стольких SOL — продаём всё сразу (экономия на комиссиях). 0 = выкл",
+    "hardStopPct": 55,
+    "_hardStopPct": "Аварийный стоп: при таком падении от входа продаём СРАЗУ, без ожидания (раг). 0 = выкл",
+    "slGraceSec": 20,
+    "_slGraceSec": "Первые N секунд после входа обычный стоп не работает (на входе всегда болтанка), только hardStop",
+    "slConfirmSec": 20,
+    "_slConfirmSec": "Стоп срабатывает, только если цена держится ниже уровня N секунд подряд (фильтр виков). Если на просадке активно покупают — ждём вдвое дольше",
+    "trailConfirmSec": 15,
+    "_trailConfirmSec": "То же для трейлинга",
+    "trailingTiers": [],
+    "_trailingTiers": "Трейлинг по пиковому иксу, напр. [{\"fromX\":3,\"pct\":35},{\"fromX\":8,\"pct\":40}] — на больших иксах шире, чтобы не выбивало перед следующей волной",
+    "holdBuyRatio": 0.6,
+    "_holdBuyRatio": "Доля покупок за flowWindowSec, при которой считаем, что монету активно покупают",
+    "timeStopMaxSec": 2400,
+    "_timeStopMaxSec": "Пока монету активно покупают, тайм-стоп откладывается, но не дольше этого",
+    "staleKeepSec": 900,
+    "_staleKeepSec": "Если тейк уже был (вложенное вернули), остаток не продаём вслепую при пропаже апдейтов до стольких секунд",
+    "postExitSec": 1800,
+    "_postExitSec": "Только для replay: сколько следить за монетой после продажи (отчёт missed2x/saved)",
+    "tpPullbackPct": 12,
+    "_tpPullbackPct": "Если на тейке монета сильная (health ≥ strongHealth и новый максимум) — не продаём сразу, ждём отката на столько % от нового пика. 0 = продавать сразу",
+    "armReleaseHealth": 50,
+    "strongHealth": 70,
+    "strongTrailMult": 1.25,
+    "_strongTrailMult": "Сильная монета → трейлинг шире во столько раз",
+    "weakHealth": 30,
+    "weakTrailMult": 0.7,
+    "weakSec": 45,
+    "_weakSec": "После тейка: монету сливают (health < weakHealth и покупок < 40%) столько секунд → продаём остаток. 0 = выкл",
+    "slDeepPct": 15,
+    "_slDeepPct": "Цена ушла за стоп ещё на столько % → продаём сразу, без ожидания",
+    "slNoWaitHealth": 40,
+    "_slNoWaitHealth": "health монеты ниже этого на стопе → продаём сразу (это слив, а не вик)"
+  },
+  "execution": {
+    "slippagePct": 15,
+    "maxRetries": 2,
+    "confirmTimeoutMs": 20000,
+    "selectors": {
+      "searchInput": "TODO: селектор поля поиска",
+      "buyTab": "TODO: селектор вкладки Buy",
+      "sellTab": "TODO: селектор вкладки Sell",
+      "amountInput": "TODO: селектор поля суммы",
+      "submitButton": "TODO: селектор кнопки подтверждения",
+      "successToast": "TODO: селектор уведомления об успехе",
+      "sellPercentButton": "TODO: селектор кнопки процента продажи, {pct} подставится (например text={pct}%)"
+    },
+    "feePct": 0.95,
+    "_feePct": "Комиссия Axiom за сделку, % (Wood 0.95%, снижается с уровнем аккаунта до 0.75%)",
+    "feePerTxSol": 0.002,
+    "_feePerTxSol": "Priority fee + bribe за КАЖДУЮ транзакцию (дефолт Axiom 0.001 + 0.001). Покупка и каждая частичная продажа — отдельная транзакция"
+  },
+  "telegram": {
+    "enabled": false,
+    "botToken": "",
+    "chatId": ""
+  },
+  "tokenUrlTemplate": "https://axiom.trade/meme/{pair}",
+  "pulse": {
+    "chains": [
+      "sol"
+    ],
+    "_comment": "Индексы полей в строках Pulse (бинарный протокol proto=2). Определены по разведке 23.10; помеченные ? — проверить",
+    "fields": {
+      "pair": 0,
+      "mint": 1,
+      "deployer": 2,
+      "name": 3,
+      "symbol": 4,
+      "protocol": 7,
+      "website": 9,
+      "twitter": 10,
+      "telegram": 11,
+      "top10Pct": 13,
+      "devPct": 14,
+      "snipersPct": 15,
+      "insidersPct?": 16,
+      "bundlePct": 17,
+      "volumeSol": 18,
+      "mcapSol": 19,
+      "feesSol?": 20,
+      "liquiditySol": 21,
+      "txCount": 23,
+      "buys": 24,
+      "sells": 25,
+      "bondingPct": 26,
+      "supply": 27,
+      "holders": 28,
+      "openTrading": 34,
+      "_devCreated": "Если найдёшь через npm run fields индексы «у дева создано / мигрировало» — добавь ключи devCreated и devMigrated (числа)"
+    }
+  },
+  "devs": {
+    "_comment": "Репутация девов: data/devs.json копится автоматически. Засеять по записям: npm run intel -- recordings/<папка>/ws.jsonl",
+    "successMcapSol": 300,
+    "_successMcapSol": "Токен дева считается успешным, если мигрировал или mcap дошёл до стольких SOL",
+    "finishAfterSec": 3600,
+    "_finishAfterSec": "Через сколько секунд неуспешный токен считается «закончившимся» (засчитывается как провал)",
+    "rugFromPct": 2,
+    "_rugFromPct": "Дев держал ≥ стольких % и скинул до ~0 → слив",
+    "goodMinSuccess": 2,
+    "goodMinRate": 0.3,
+    "badMinFinished": 4,
+    "_badMinFinished": "Столько запусков без единого успеха → bad (бан для всех стратегий, если banBad)",
+    "maxLaunches24h": 8,
+    "_maxLaunches24h": "Столько и больше запусков за сутки → serial (конвейер скама)",
+    "banBad": true,
+    "banSerial": true,
+    "keepDays": 14,
+    "whitelist": [],
+    "blacklist": [],
+    "_lists": "Адреса deployer-кошельков. whitelist — всегда «хороший» дев, blacklist — никогда не покупать",
+    "_good": "good = ≥goodMinSuccess успехов и доля успехов ≥goodMinRate. Пока база маленькая, можно снизить goodMinSuccess до 1 (больше сделок, больше шума)"
+  },
+  "narratives": {
+    "_comment": "Нарратив = общее слово в имени/тикере у нескольких токенов за windowSec",
+    "windowSec": 3600,
+    "recentSec": 900,
+    "runnerMcapSol": 150,
+    "_runnerMcapSol": "Токен темы считается «ракетой», если дошёл до finalStretch/migrated или такого mcap (SOL)",
+    "minWordLen": 3,
+    "manual": [],
+    "_manual": "Твои темы из X/новостей, напр. [\"trump\", \"elon\", \"pepe\"]. Ловятся подстрокой, не требуют копий",
+    "stopwords": [],
+    "_stopwords": "Свои стоп-слова — добавляются к встроенному списку (src/core/intel/narratives.ts, DEFAULT_STOP)"
+  },
+  "strategies": {
+    "_comment": "Доп. стратегии. filters/exits переопределяют общие config.filters/config.exits только для своей стратегии. Берётся сигнал с наибольшим score",
+    "early": {
+      "enabled": true,
+      "_comment": "Ранний импульс v2: не лезем в окно снайперов (первые 30 с), берём «выживших» с устойчивым давлением покупок 20 и 60 с, нормальным размером сделок и без клонов тикера. Два входа: ignition и dip (первый откат). Подбор порогов: npm run early-scan -- <запись>",
+      "minScore": 55,
+      "confirmSec": 3,
+      "_confirmSec": "Короткое подтверждение: 3 с условия держатся и цена не ниже. Длинное подтверждение = вход на вершине",
+      "positionPct": 5,
+      "maxOpen": 3,
+      "fastSec": 20,
+      "midSec": 60,
+      "maxAgeAtFirstSec": 240,
+      "_maxAgeAtFirstSec": "Работаем только с монетами, которые бот увидел с рождения (знает цену старта). Запас 240 с — у Axiom и у ПК часы могут расходиться на минуту",
+      "startMcapSol": 28,
+      "startMcapProtocols": "pump",
+      "_startMcapSol": "Старт pump.fun ≈ 28 SOL mcap: «x от старта» = mcap / 28, видеть рождение монеты не нужно (бот может подхватить её позже). 0 = как раньше, по первой увиденной цене. Протоколы — regex по полю protocol",
+      "maxDevDrop": 0,
+      "_maxDevDrop": "0 = выкл. По записи почти все ракеты в первые секунды имели «дев продал стартовую покупку» — это не повод пропускать. Поставь 0.3, чтобы не входить, если дев продал 30%+ доли за 60 с",
+      "requireSocial": false,
+      "filters": {
+        "minHolders": 0,
+        "requireSocial": false,
+        "minLiquidity": 0,
+        "maxAgeSec": 1500,
+        "maxDevPct": 10,
+        "maxTop10Pct": 40,
+        "maxBundlePct": 25,
+        "maxSnipersPct": 25,
+        "_comment": "У ранних монет бандлы/снайперы 15–20% — обычное дело (по записи у 3 из 4 ракет). Строже 25% — пропустим почти всё"
+      },
+      "ignition": {
+        "enabled": true,
+        "minScore": 55,
+        "stages": [
+          "newPairs"
+        ],
+        "maxSeenSec": 300,
+        "_maxSeenSec": "Не позже 5 минут после появления",
+        "minSeenSec": 30,
+        "_minSeenSec": "Не раньше 30 с после появления. В записи 41% сигналов были в первые 5 с — это покупка у снайперов/бандлов, а UI ещё и опаздывает на 3–10 с",
+        "minMcapSol": 33,
+        "maxMcapSol": 75,
+        "_mcap": "Старт pump.fun ≈ 28 SOL. Входим до 75 SOL / 50% кривой / x2.2 от первой цены. Вход на x2.5 через 5 с после старта (Puppet в записи) = покупка у бандлов, дальше −50%",
+        "maxRunupX": 2.2,
+        "maxBondingPct": 50,
+        "minHolders": 20,
+        "_minHolders": "Всего холдеров на момент входа. Меньше — монету держат одни снайперы",
+        "minBuys20": 5,
+        "minFlow20": 0.62,
+        "minFlow60": 0.55,
+        "_minFlow60": "Покупок ≥ 55% и за 60 с: один 20-секундный всплеск — это часто бот, нужна устойчивость",
+        "minTxPerMin": 15,
+        "minNewHolders60": 6,
+        "minOrganic": 0.25,
+        "_minOrganic": "Новых холдеров на одну покупку за 60 с. Мало = одни и те же кошельки гоняют цену (накрутка)",
+        "minVol60Sol": 3,
+        "minAvgTradeSol": 0.05,
+        "maxAvgTradeSol": 2.5,
+        "_avgTrade": "Средний размер сделки за 60 с (объём / сделки). < 0.05 SOL — микро-боты накручивают активность, > 2.5 SOL — пара китов/бандл",
+        "minBacking": 0.15,
+        "_minBacking": "Объём (SOL) / прирост mcap от старта. У честных монет ~0.5–1.5, у «нарисованных» ~0.01",
+        "minSlope20": 0.03,
+        "maxSlope20": 0.6,
+        "_slope": "Цена за 20 с +3…+60%. Свечу +60…100% за 20 с через UI не догнать: пока нажмётся Buy, она закончится",
+        "maxOffHigh": 0.15
+      },
+      "dip": {
+        "enabled": true,
+        "minScore": 55,
+        "stages": [
+          "newPairs",
+          "finalStretch"
+        ],
+        "maxSeenSec": 1800,
+        "minImpulseX": 1.6,
+        "_minImpulseX": "Монета уже делала x1.6+ от старта",
+        "minRetracePct": 20,
+        "maxRetracePct": 50,
+        "minSecSincePeak": 30,
+        "maxSecSincePeak": 900,
+        "minSecSinceLow": 5,
+        "minBounce": 1.05,
+        "maxBounce": 1.3,
+        "minHoldersKeep": 0.9,
+        "_minHoldersKeep": "На откате холдеров осталось ≥90% от пика (95% почти никто не проходил: за 2 часа 1 сигнал dip)",
+        "maxMcapSol": 300,
+        "minBuys20": 4,
+        "minFlow20": 0.6,
+        "minSlope20": 0.03,
+        "minHolders": 25,
+        "minFlow60": 0.5,
+        "_v2": "dip — главный вход под UI: сетап медленнее, задержка 3–10 с его не ломает, стоп понятный (под минимумом)"
+      },
+      "exits": {
+        "stopLossPct": 30,
+        "slGraceSec": 15,
+        "slConfirmSec": 8,
+        "slDeepPct": 12,
+        "hardStopPct": 50,
+        "takeProfits": [
+          {
+            "x": 1.6,
+            "sellPct": 40
+          },
+          {
+            "x": 3,
+            "sellPct": 20
+          }
+        ],
+        "trailingPct": 25,
+        "trailConfirmSec": 6,
+        "tpPullbackPct": 10,
+        "timeStopSec": 150,
+        "timeStopMinX": 1.12,
+        "timeStopMaxSec": 480,
+        "stallSec": 40,
+        "stallMinX": 1.05,
+        "stallFlow": 0.45,
+        "_stall": "Через 40 с монета ниже x1.05, за 20 с покупок < 45% и цена не растёт → импульс заглох, выходим до стопа",
+        "devSellExitPct": 35,
+        "weakSec": 20,
+        "_stopLossPct": "−20% на монете в 40–60 SOL — шум: в записи Melon (x28), Brünnhilde (x17) выбило −20% до полёта. Шире стоп, а мусор режут stall и тайм-стоп",
+        "_takeProfits": "Деньги стратегии — в редких x10+: 40% остаётся мунбэгом с широким трейлингом",
+        "trailingTiers": [
+          {
+            "fromX": 3,
+            "pct": 35
+          },
+          {
+            "fromX": 6,
+            "pct": 40
+          }
+        ]
+      },
+      "plan": {
+        "enabled": true,
+        "dipStopBelowLowPct": 5,
+        "dipMinStopPct": 12,
+        "dipMaxStopPct": 30,
+        "_dip": "Для входа на откате стоп ставится на 5% ниже локального минимума (в пределах 12–25%)"
+      },
+      "_positionPct": "При 1 SOL это 0.05 SOL. Меньше нельзя: фикс. комиссия 0.002 SOL × 3 транзакции на 0.015 SOL съедает 40% позиции",
+      "antiClone": {
+        "enabled": true,
+        "windowSec": 1800,
+        "originalMcapSol": 100,
+        "_comment": "Не берём токен, если за windowSec уже был более ранний токен с тем же тикером, который «состоялся» (finalStretch/migrated или ≥ originalMcapSol). Прошлая версия (не лидер по mcap) резала почти всё: при жизни данных ~30 с любая новорождённая монета «не лидер» — 972 монеты, 10 ракет"
+      }
+    },
+    "dev": {
+      "enabled": true,
+      "minScore": 55,
+      "confirmSec": 0,
+      "positionPct": 1.5,
+      "maxOpen": 2,
+      "minBuyRatio": 0.5,
+      "maxEntryMcapSol": 150,
+      "_maxEntryMcapSol": "Не входить, если mcap уже выше (SOL). 0 = без ограничения",
+      "filters": {
+        "minHolders": 5,
+        "maxAgeSec": 600,
+        "maxDevPct": 15,
+        "requireSocial": false,
+        "maxTop10Pct": 40,
+        "minLiquidity": 0
+      },
+      "exits": {
+        "stopLossPct": 35,
+        "takeProfits": [
+          {
+            "x": 2,
+            "sellPct": 50
+          },
+          {
+            "x": 4,
+            "sellPct": 25
+          }
+        ],
+        "trailingPct": 30,
+        "timeStopSec": 900,
+        "timeStopMinX": 1.2,
+        "devSellExitPct": 50
+      },
+      "plan": {
+        "enabled": true,
+        "_comment": "Индивидуальный план выхода по статистике дева: цель = 70% от медианного пика его токенов, в пределах min..max",
+        "firstTpX": 2,
+        "ladderPct": 25,
+        "_ladderPct": "Сколько % продавать на каждом тейке. После всех тейков остаётся «мунбэг» с широким трейлингом",
+        "defaultTargetX": 3.5,
+        "eliteTargetX": 5,
+        "minTargetX": 2.5,
+        "maxTargetX": 8,
+        "targetOfMedian": 0.7,
+        "eliteMinSuccess": 3,
+        "eliteMinRate": 0.5,
+        "moonbagTrailPct": 40,
+        "eliteMoonbagTrailPct": 45
+      }
+    },
+    "narrative": {
+      "enabled": true,
+      "minScore": 60,
+      "confirmSec": 10,
+      "positionPct": 2,
+      "maxOpen": 2,
+      "minLaunches": 3,
+      "maxLaunches": 40,
+      "minRunners": 1,
+      "maxRank": 2,
+      "minBuyRatio": 0.55,
+      "filters": {
+        "maxAgeSec": 7200
+      },
+      "exits": {
+        "stopLossPct": 25,
+        "takeProfits": [
+          {
+            "x": 2,
+            "sellPct": 40
+          },
+          {
+            "x": 3.5,
+            "sellPct": 30
+          }
+        ],
+        "trailingPct": 30,
+        "timeStopSec": 1800,
+        "timeStopMinX": 1.15,
+        "devSellExitPct": 60
+      },
+      "plan": {
+        "enabled": true,
+        "strongMinRunners": 2,
+        "strongTakeProfits": [
+          {
+            "x": 2,
+            "sellPct": 30
+          },
+          {
+            "x": 3.5,
+            "sellPct": 30
+          }
+        ],
+        "strongTrailPct": 35
+      }
+    }
+  },
+  "reentry": {
+    "enabled": true,
+    "_comment": "Повторный вход: вышли по стопу/тайм-стопу/трейлингу, а монета отросла и её активно покупают. Один раз на токен",
+    "windowSec": 900,
+    "minX": 1.3,
+    "_minX": "Цена должна вырасти во столько раз от цены нашего выхода",
+    "minBuyRatio": 0.6,
+    "sizeMult": 0.5,
+    "_sizeMult": "Размер повторного входа относительно обычного (minPositionSol всё равно действует)"
+  },
+  "analysis": {
+    "_comment": "Анализ состояния монеты: health 0..100 из потока покупок, тренда цены, роста холдеров, активности и действий дева",
+    "shortSec": 60,
+    "longSec": 300,
+    "fastSec": 20,
+    "_fastSec": "Быстрое окно для выхода «импульс заглох» (exits.stallSec)"
+  },
+  "adds": {
+    "enabled": true,
+    "_comment": "Докупки в открытую позицию — только до первого тейка, не больше maxAdds раз",
+    "strategies": [
+      "dev",
+      "narrative",
+      "early"
+    ],
+    "maxAdds": 1,
+    "pyramid": {
+      "enabled": true,
+      "_comment": "Докупка в силу: монета в плюсе, обновляет максимум, health высокий",
+      "minX": 1.4,
+      "maxX": 2.5,
+      "minHealth": 70,
+      "minBuyRatio": 0.6,
+      "requireNewHigh": true,
+      "minSecAfterEntry": 30,
+      "sizeMult": 0.5
+    },
+    "dip": {
+      "enabled": false,
+      "_comment": "Откуп просадки (усреднение вниз) — рискованно, на мемах часто = двойной убыток. Только для хорошего дева, если холдеры растут и дев не продаёт",
+      "strategies": [
+        "dev"
+      ],
+      "minX": 0.7,
+      "maxX": 0.88,
+      "minHealth": 65,
+      "minHoldersGrowth": 0,
+      "minSecAfterEntry": 30,
+      "sizeMult": 0.5
+    }
+  }
+}

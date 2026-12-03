@@ -1,0 +1,32 @@
+# зависимости и сборка
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# локальное состояние бота: торговля, записи WS, профиль браузера, куки
+data/
+recordings/
+profile/
+chrome-profile/
+
+# отчёты прогонов генерируются заново
+*-report.json
+replay-report.json
+sweep-report.json
+
+# секреты и окружение
+.env
+.env.*
+!.env.example
+
+# локальные артефакты инструментов
+skills-lock.json
+
+# OS / IDE / мусор
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+.idea/
+.vscode/

@@ -1,0 +1,56 @@
+{
+  "name": "axiom-bot",
+  "version": "0.1.0",
+  "description": "Memecoin trading bot with a file-first CRM dashboard: Playwright + WebSocket parsing, three strategies, paper/live modes, replay and sweeps",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "author": "Oxygcn",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Oxygcn/axiom-bot.git"
+  },
+  "homepage": "https://github.com/Oxygcn/axiom-bot#readme",
+  "bugs": {
+    "url": "https://github.com/Oxygcn/axiom-bot/issues"
+  },
+  "keywords": [
+    "solana",
+    "memecoins",
+    "trading-bot",
+    "playwright",
+    "typescript",
+    "crm",
+    "dashboard",
+    "backtesting"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "login": "tsx src/login.ts",
+    "recon": "tsx src/recon.ts",
+    "paper": "tsx src/main.ts --mode=paper",
+    "live": "tsx src/main.ts --mode=live",
+    "test:sim": "node src/sim.ts",
+    "test:strategies": "node src/simStrategies.ts",
+    "test:exits": "node src/simExits.ts",
+    "replay": "tsx src/replay.ts",
+    "sweep": "tsx src/sweep.ts",
+    "fields": "tsx src/fields.ts",
+    "features": "tsx src/features.ts",
+    "intel": "tsx src/intel.ts",
+    "reset": "node src/reset.ts",
+    "early-scan": "tsx src/earlyScan.ts",
+    "test:early": "node src/simEarly.ts",
+    "crm": "tsx src/crm/server.ts"
+  },
+  "dependencies": {
+    "playwright": "^1.47.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0",
+    "@types/node": "^22.0.0"
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "_comment": "Профиль для депозита $30–50. Запуск: npm run paper -- --profile=small (или AXIOM_PROFILE=small). Здесь только отличия от config.json",
+  "risk": {
+    "startBalance": 0.25,
+    "_startBalance": "В SOL. Поставь свою реальную сумму: $40 / курс SOL",
+    "positionPct": 20,
+    "sizing": [
+      {
+        "upToSol": 0.5,
+        "pct": 20
+      },
+      {
+        "upToSol": 1,
+        "pct": 12
+      },
+      {
+        "upToSol": 3,
+        "pct": 7
+      },
+      {
+        "upToSol": 1000000,
+        "pct": 4
+      }
+    ],
+    "_sizing": "Лестница роста: пока депо маленькое — крупные доли (иначе съедят комиссии), по мере роста доля падает и защищает заработанное",
+    "minPositionSol": 0.04,
+    "_minPositionSol": "Меньше нет смысла: 0.002–0.003 SOL фикс. комиссий на сделку = 5–8% от позиции",
+    "maxPositionSol": 0.3,
+    "reserveSol": 0.03,
+    "_reserveSol": "Неприкосновенный запас на комиссии продаж — без него позиция может застрять",
+    "maxOpenPositions": 2,
+    "dailyStopPct": 25,
+    "maxDrawdownPct": 50,
+    "lossStreakPause": 4,
+    "lossStreakPauseMin": 90,
+    "cooldownSec": 7200
+  },
+  "execution": {
+    "feePerTxSol": 0.001,
+    "_feePerTxSol": "Рассчитано на priority 0.0005 + bribe 0.0005 в настройках Axiom. Если оставишь дефолт 0.001+0.001 — поставь 0.002"
+  },
+  "exits": {
+    "stopLossPct": 30,
+    "takeProfits": [
+      {
+        "x": 2,
+        "sellPct": 50
+      }
+    ],
+    "_takeProfits": "Один тейк: на x2 продаём половину = вернули вложенное, остаток едет бесплатно до трейлинга. Меньше транзакций — меньше комиссий",
+    "trailingPct": 30,
+    "minPartSellSol": 0.03
+  },
+  "strategy": {
+    "enabled": false,
+    "_enabled": "momentum выключен: на маленьком депо слотов всего 2, отдаём их стратегиям dev и narrative. Можно включить с minScore 80 / minScoreNew 65"
+  },
+  "strategies": {
+    "dev": {
+      "positionPct": 15,
+      "maxOpen": 1,
+      "maxEntryMcapSol": 100,
+      "exits": {
+        "stopLossPct": 35,
+        "timeStopSec": 900,
+        "timeStopMinX": 1.2,
+        "devSellExitPct": 50
+      },
+      "plan": {
+        "ladderPct": 30,
+        "_ladderPct": "На маленьком депо меньше частей: 2–3 продажи по 30% + мунбэг"
+      }
+    },
+    "narrative": {
+      "minScore": 65,
+      "positionPct": 20,
+      "maxOpen": 1,
+      "exits": {
+        "stopLossPct": 25,
+        "takeProfits": [
+          {
+            "x": 2,
+            "sellPct": 50
+          }
+        ],
+        "trailingPct": 30,
+        "timeStopSec": 1800,
+        "timeStopMinX": 1.15,
+        "devSellExitPct": 60
+      }
+    },
+    "early": {
+      "positionPct": 15,
+      "maxOpen": 1,
+      "_comment": "На маленьком депо — один слот под early, один тейк, чтобы не платить лишние комиссии",
+      "exits": {
+        "takeProfits": [
+          {
+            "x": 1.6,
+            "sellPct": 50
+          }
+        ],
+        "_takeProfits": "Один тейк x1.6 на половину: до x1.8+ в записи доходили единицы сигналов. Остаток — мунбэг",
+        "trailingPct": 25
+      }
+    }
+  },
+  "adds": {
+    "pyramid": {
+      "sizeMult": 0.5
+    }
+  }
+}
