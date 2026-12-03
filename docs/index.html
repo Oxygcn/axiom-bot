@@ -1022,7 +1022,16 @@ button.contact .contact__value { font-family: var(--font-ui); letter-spacing: 0.
   .grid-3, .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .feature-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .eng { grid-template-columns: minmax(0, 1fr); }
-  .art__chip { display: none; }
+  /* Подсказка, что длинный слайд можно пролистать */
+  .stage::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    z-index: 3;
+    height: 34px;
+    background: linear-gradient(180deg, rgb(5 5 5 / 0), var(--bg));
+    pointer-events: none;
+  }
 }
 
 @media (max-width: 620px) {
@@ -1051,16 +1060,6 @@ button.contact .contact__value { font-family: var(--font-ui); letter-spacing: 0.
   .nav { padding: 8px 16px 12px; }
   .nav__dots { gap: 2px; }
   .btn { height: 38px; padding: 0 14px; }
-  /* Подсказка, что длинный слайд можно пролистать */
-  .stage::after {
-    content: "";
-    position: absolute;
-    inset: auto 0 0;
-    z-index: 3;
-    height: 34px;
-    background: linear-gradient(180deg, rgb(5 5 5 / 0), var(--bg));
-    pointer-events: none;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
